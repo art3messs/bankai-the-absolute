@@ -6,6 +6,7 @@ import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useMo
 import { Headphones, ArrowDown, Sparkles } from "lucide-react";
 import { COPY } from "@/data/copy";
 import { EASE_EDITORIAL } from "@/lib/motion";
+import { useDialogAccessibility } from "@/lib/useDialogAccessibility";
 import Magnetic from "@/components/ui/Magnetic";
 
 interface StartGateProps {
@@ -98,6 +99,15 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
       onStart();
     }, 420);
   }, [onStart, zoomProgress]);
+
+  useDialogAccessibility({
+    isOpen,
+    onClose: handleTriggerStart,
+    dialogRef: gateRef,
+    initialFocusRef: gateRef,
+    restoreFocus: false,
+    resetConfetti: false,
+  });
 
   useEffect(() => {
     if (!isOpen) return;
@@ -213,6 +223,7 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
       {isOpen && (
         <motion.div
           ref={gateRef}
+          tabIndex={-1}
           initial={{ opacity: 1 }}
           exit={{
             opacity: 0,
@@ -229,7 +240,7 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
           aria-modal="true"
           aria-label="Welcome Gate for Harleen's Birthday"
           data-cursor-theme="dark"
-          className={`fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-6 select-none overflow-hidden touch-none ${
+          className={`fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-6 select-none overflow-hidden touch-none outline-none ${
             isUnveiling ? "pointer-events-none" : ""
           }`}
         >

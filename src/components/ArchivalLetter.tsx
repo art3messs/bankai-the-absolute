@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useSyncExternalStore } from "react";
+import React, { useState, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Heart } from "lucide-react";
-import confetti from "canvas-confetti";
 import { COPY } from "@/data/copy";
 import { EASE_EDITORIAL, VIEWPORT_ONCE, modalOverlayVariants, modalSurfaceVariants } from "@/lib/motion";
+import { useDialogAccessibility } from "@/lib/useDialogAccessibility";
 import { SectionMasthead } from "@/components/ui/TextReveal";
 import Magnetic from "@/components/ui/Magnetic";
 
@@ -15,30 +15,21 @@ const emptySubscribe = () => () => {};
 export default function ArchivalLetter() {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   const handleOpenLetter = () => {
-    try {
-      confetti.reset();
-    } catch {}
     setIsOpen(true);
   };
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const returnEl = triggerRef.current;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-      returnEl?.focus();
-    };
-  }, [isOpen]);
+  useDialogAccessibility({
+    isOpen,
+    onClose: () => setIsOpen(false),
+    dialogRef,
+    initialFocusRef: closeBtnRef,
+    returnFocusRef: triggerRef,
+  });
 
   return (
     <section id="letter" className="relative max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-14 flex flex-col items-center text-center">
@@ -132,6 +123,8 @@ export default function ArchivalLetter() {
           <AnimatePresence>
             {isOpen && (
               <motion.div
+                ref={dialogRef}
+                tabIndex={-1}
                 role="dialog"
                 aria-modal="true"
                 aria-label={COPY.letter.letterTitle}
@@ -166,8 +159,8 @@ export default function ArchivalLetter() {
 
                   <Magnetic strength={0.2} maxOffset={5}>
                     <button
+                      ref={closeBtnRef}
                       type="button"
-                      data-cursor="CLOSE"
                       onClick={() => setIsOpen(false)}
                       className="sticky top-0 float-right w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-paper/90 hover:bg-mauve/10 text-ink border border-gold/30 flex items-center justify-center transition-colors cursor-pointer z-20"
                       title="Close letter"

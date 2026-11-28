@@ -202,7 +202,7 @@ export default function Hero3D() {
             }}
             role="button"
             tabIndex={0}
-            data-cursor="LOVE"
+            aria-label="Portrait of Harleen. Activate to send love"
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();

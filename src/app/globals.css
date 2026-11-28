@@ -73,6 +73,15 @@ body {
   html.custom-cursor-active [contenteditable="true"] {
     cursor: text !important;
   }
+
+  html.custom-cursor-active video[controls] {
+    cursor: auto !important;
+  }
+
+  html.custom-cursor-active button:disabled,
+  html.custom-cursor-active [aria-disabled="true"] {
+    cursor: not-allowed !important;
+  }
 }
 
 /* Editorial hairline & exhibition frame accents */

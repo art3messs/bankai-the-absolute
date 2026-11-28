@@ -17,6 +17,7 @@ import {
 import { BIRTHDAY_CONFIG } from "@/data/config";
 import { COPY } from "@/data/copy";
 import { EASE_EDITORIAL, VIEWPORT_ONCE, modalOverlayVariants, modalSurfaceVariants } from "@/lib/motion";
+import { useDialogAccessibility } from "@/lib/useDialogAccessibility";
 import { SectionMasthead } from "@/components/ui/TextReveal";
 import Magnetic from "@/components/ui/Magnetic";
 
@@ -159,20 +160,17 @@ export default function TurntablePlayer({ autoPlayTrigger }: TurntablePlayerProp
     }
   }, [autoPlayTrigger]);
 
-  // Body scroll lock for Spotify modal
-  useEffect(() => {
-    if (!isSpotifyModalOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsSpotifyModalOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [isSpotifyModalOpen]);
+  const spotifyOpenBtnRef = useRef<HTMLButtonElement>(null);
+  const spotifyDialogRef = useRef<HTMLDivElement>(null);
+  const spotifyCloseBtnRef = useRef<HTMLButtonElement>(null);
+
+  useDialogAccessibility({
+    isOpen: isSpotifyModalOpen,
+    onClose: () => setIsSpotifyModalOpen(false),
+    dialogRef: spotifyDialogRef,
+    initialFocusRef: spotifyCloseBtnRef,
+    returnFocusRef: spotifyOpenBtnRef,
+  });
 
   const spotifyEmbedSrc = `https://open.spotify.com/embed/playlist/${BIRTHDAY_CONFIG.spotifyPlaylistId || "06Aj93NfdzlxVX8Sw1dlXK"}?utm_source=generator&theme=0`;
 
@@ -346,7 +344,7 @@ export default function TurntablePlayer({ autoPlayTrigger }: TurntablePlayerProp
                 step="0.1"
                 value={progress}
                 onChange={handleSeek}
-                data-cursor="DRAG"
+                data-cursor-mode="drag"
                 aria-label="Seek track position"
                 className="w-full h-1.5 bg-mauve/20 rounded-full appearance-none cursor-pointer accent-strawberry focus:outline-none"
               />
@@ -367,7 +365,6 @@ export default function TurntablePlayer({ autoPlayTrigger }: TurntablePlayerProp
                 <button
                   type="button"
                   onClick={toggleMute}
-                  data-cursor={isMuted ? "UNMUTE" : "MUTE"}
                   className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-paper border border-gold/30 hover:border-strawberry/50 text-ink/80 flex items-center justify-center transition-all cursor-pointer shadow-xs"
                   title={isMuted ? "Unmute" : "Mute"}
                   aria-label={isMuted ? "Unmute" : "Mute"}
@@ -418,6 +415,7 @@ export default function TurntablePlayer({ autoPlayTrigger }: TurntablePlayerProp
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <Magnetic strength={0.2} maxOffset={5}>
               <button
+                ref={spotifyOpenBtnRef}
                 type="button"
                 onClick={() => {
                   window.dispatchEvent(new CustomEvent("harleen:pause-music"));
@@ -432,7 +430,6 @@ export default function TurntablePlayer({ autoPlayTrigger }: TurntablePlayerProp
               href={BIRTHDAY_CONFIG.spotifyPlaylistUrl}
               target="_blank"
               rel="noopener noreferrer"
-              data-cursor="OPEN"
               className="w-11 h-11 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-paper border border-gold/35 hover:border-strawberry text-ink transition-colors cursor-pointer"
               title="Open Spotify playlist"
               aria-label="Open Spotify playlist in new tab"
@@ -449,6 +446,8 @@ export default function TurntablePlayer({ autoPlayTrigger }: TurntablePlayerProp
           <AnimatePresence>
             {isSpotifyModalOpen && (
               <motion.div
+                ref={spotifyDialogRef}
+                tabIndex={-1}
                 role="dialog"
                 aria-modal="true"
                 aria-label={COPY.music.playlistCardTitle}
@@ -472,11 +471,11 @@ export default function TurntablePlayer({ autoPlayTrigger }: TurntablePlayerProp
                       {COPY.music.playlistCardTitle}
                     </h4>
                     <button
+                      ref={spotifyCloseBtnRef}
                       type="button"
-                      data-cursor="CLOSE"
                       onClick={() => setIsSpotifyModalOpen(false)}
                       aria-label="Close Spotify player"
-                      className="w-9 h-9 rounded-full hover:bg-mauve/10 flex items-center justify-center text-ink cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full hover:bg-mauve/10 flex items-center justify-center text-ink cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>

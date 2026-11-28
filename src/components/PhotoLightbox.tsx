@@ -4,7 +4,6 @@ import React, { useEffect, useState, useRef, useMemo, useSyncExternalStore } fro
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import confetti from "canvas-confetti";
 import {
   X,
   Heart,
@@ -16,6 +15,7 @@ import {
   Pause,
 } from "lucide-react";
 import { EASE_EDITORIAL, modalOverlayVariants, modalSurfaceVariants } from "@/lib/motion";
+import { useDialogAccessibility } from "@/lib/useDialogAccessibility";
 import Magnetic from "@/components/ui/Magnetic";
 import { MediaItem } from "@/data/mediaCatalog";
 import { CAPTIONS } from "@/data/captions";
@@ -60,40 +60,35 @@ export default function PhotoLightbox({
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(false);
   const [hearts, setHearts] = useState<{ id: number; x: number; y: number }[]>([]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const touchStartX = useRef<number | null>(null);
 
-  // Body scroll lock & Escape / Arrow navigation
-  useEffect(() => {
-    if (!currentMedia) return;
-
-    try {
-      confetti.reset();
-    } catch {}
-
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const videoEl = videoRef.current;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      } else if (e.key === "ArrowLeft" && onNavigate && items.length > 0) {
+  useDialogAccessibility({
+    isOpen: Boolean(currentMedia),
+    onClose,
+    dialogRef,
+    initialFocusRef: closeBtnRef,
+    onKeyDownExtra: (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft" && onNavigate && items.length > 0) {
+        e.preventDefault();
         onNavigate((currentIndex - 1 + items.length) % items.length);
       } else if (e.key === "ArrowRight" && onNavigate && items.length > 0) {
+        e.preventDefault();
         onNavigate((currentIndex + 1) % items.length);
       }
-    };
+    },
+  });
 
-    window.addEventListener("keydown", handleKeyDown);
+  useEffect(() => {
+    const videoEl = videoRef.current;
     return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
       if (videoEl) {
         videoEl.pause();
       }
     };
-  }, [currentMedia, currentIndex, items, onNavigate, onClose]);
+  }, [currentMedia?.id]);
 
   useEffect(() => {
     if (currentMedia?.type === "video") {
@@ -183,6 +178,8 @@ export default function PhotoLightbox({
     <AnimatePresence>
       {currentMedia && (
         <motion.div
+          ref={dialogRef}
+          tabIndex={-1}
           key="photo-lightbox-modal"
           role="dialog"
           aria-modal="true"
@@ -219,9 +216,9 @@ export default function PhotoLightbox({
 
               <Magnetic strength={0.2} maxOffset={5}>
                 <button
+                  ref={closeBtnRef}
                   type="button"
                   onClick={onClose}
-                  data-cursor="CLOSE"
                   className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-mauve/10 hover:bg-mauve/20 text-ink flex items-center justify-center transition-all active:scale-95 cursor-pointer"
                   title="Close (Esc)"
                   aria-label="Close lightbox"
@@ -286,7 +283,6 @@ export default function PhotoLightbox({
                         <button
                           type="button"
                           onClick={toggleMute}
-                          data-cursor={isMuted ? "UNMUTE" : "MUTE"}
                           className="px-3 py-1.5 min-h-[40px] rounded-full bg-black/80 hover:bg-black/92 text-white text-xs flex items-center gap-1.5 border border-white/20 shadow-md cursor-pointer"
                         >
                           {isMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-300" /> : <Volume2 className="w-3.5 h-3.5 text-green-300" />}
@@ -296,7 +292,6 @@ export default function PhotoLightbox({
                         <button
                           type="button"
                           onClick={togglePlay}
-                          data-cursor={isPlaying ? "PAUSE" : "PLAY"}
                           className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-black/80 hover:bg-black/92 text-white flex items-center justify-center border border-white/20 shadow-md cursor-pointer"
                           aria-label={isPlaying ? "Pause video" : "Play video"}
                         >
@@ -330,7 +325,6 @@ export default function PhotoLightbox({
                 <>
                   <button
                     type="button"
-                    data-cursor="PREV"
                     onClick={() => onNavigate && onNavigate((currentIndex - 1 + items.length) % items.length)}
                     className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-paper/95 hover:bg-paper text-ink flex items-center justify-center border border-gold/35 shadow-md cursor-pointer transition-transform hover:scale-105"
                     aria-label="Previous photo"
@@ -339,7 +333,6 @@ export default function PhotoLightbox({
                   </button>
                   <button
                     type="button"
-                    data-cursor="NEXT"
                     onClick={() => onNavigate && onNavigate((currentIndex + 1) % items.length)}
                     className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-paper/95 hover:bg-paper text-ink flex items-center justify-center border border-gold/35 shadow-md cursor-pointer transition-transform hover:scale-105"
                     aria-label="Next photo"
@@ -369,7 +362,6 @@ export default function PhotoLightbox({
               <Magnetic strength={0.22} maxOffset={6}>
                 <button
                   type="button"
-                  data-cursor="LOVE"
                   onClick={spawnHearts}
                   className="relative px-5 py-2.5 min-h-[42px] rounded-full bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper text-xs font-sans font-semibold uppercase tracking-wider flex items-center gap-2 border border-gold-light/35 shadow-sm hover:brightness-110 active:scale-95 transition-all cursor-pointer"
                 >

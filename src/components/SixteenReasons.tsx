@@ -4,6 +4,9 @@ import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Heart, Sparkles, Crown, Sun, Moon, Music, Star, Flower2, Shuffle } from "lucide-react";
 import { COPY } from "@/data/copy";
+import { EASE_EDITORIAL } from "@/lib/motion";
+import { SectionMasthead } from "@/components/ui/TextReveal";
+import Magnetic from "@/components/ui/Magnetic";
 
 const CARD_MOTIFS = [Sparkles, Flower2, Sun, Heart, Crown, Moon, Star, Music];
 
@@ -82,39 +85,43 @@ export default function SixteenReasons() {
     : orderedItems;
 
   return (
-    <section id="reasons" className="relative z-10 max-w-5xl mx-auto px-4 py-7 sm:py-12 flex flex-col items-center text-center">
-      <h2 className="font-serif text-3xl sm:text-5xl text-ink font-normal">
-        {headingText}
-      </h2>
-      <p className="font-hand text-2xl sm:text-3xl text-ink/80 mt-2">
-        &ldquo;{COPY.reasons.subtitle}&rdquo;
-      </p>
+    <section id="reasons" className="relative max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 flex flex-col items-center text-center">
+      <SectionMasthead
+        index="04"
+        eyebrow="Sixteen Truths"
+        heading={headingText}
+        subtitle={COPY.reasons.subtitle}
+      />
 
       {/* Action & Filter Bar */}
-      <div className="mt-4 sm:mt-5 mb-5 sm:mb-7 flex flex-wrap items-center justify-center gap-2.5">
-        <button
-          type="button"
-          onClick={revealAll}
-          className="px-5 py-2.5 min-h-[40px] rounded-full bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper border border-gold-light/30 hover:brightness-110 text-xs font-sans font-semibold transition-all cursor-pointer shadow-sm"
-        >
-          {unveilText}
-        </button>
+      <div className="mt-5 sm:mt-6 mb-5 sm:mb-8 flex flex-wrap items-center justify-center gap-2.5">
+        <Magnetic strength={0.22} maxOffset={6}>
+          <button
+            type="button"
+            onClick={revealAll}
+            className="px-5 py-2.5 min-h-[44px] rounded-full bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper border border-gold-light/30 hover:brightness-110 text-xs font-sans font-semibold transition-all cursor-pointer shadow-sm"
+          >
+            {unveilText}
+          </button>
+        </Magnetic>
 
-        <button
-          type="button"
-          onClick={shuffleDeck}
-          className="px-4 py-2.5 min-h-[40px] rounded-full bg-paper text-ink border border-gold/30 hover:border-strawberry/50 text-xs font-sans font-medium flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
-          title="Shuffle the cards"
-        >
-          <Shuffle className="w-3.5 h-3.5 text-strawberry" />
-          <span>Shuffle</span>
-        </button>
+        <Magnetic strength={0.2} maxOffset={5}>
+          <button
+            type="button"
+            onClick={shuffleDeck}
+            className="px-4 py-2.5 min-h-[44px] rounded-full bg-paper text-ink border border-gold/30 hover:border-strawberry/50 text-xs font-sans font-medium flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
+            title="Shuffle the cards"
+          >
+            <Shuffle className="w-3.5 h-3.5 text-strawberry" />
+            <span>Shuffle</span>
+          </button>
+        </Magnetic>
 
         {favorites.length > 0 && (
           <button
             type="button"
             onClick={() => setFilterFavorites((f) => !f)}
-            className={`px-4 py-2.5 min-h-[40px] rounded-full text-xs font-sans font-medium flex items-center gap-1.5 border transition-all cursor-pointer ${
+            className={`px-4 py-2.5 min-h-[44px] rounded-full text-xs font-sans font-medium flex items-center gap-1.5 border transition-all cursor-pointer ${
               filterFavorites
                 ? "bg-plum text-gold-light border-gold/50 shadow-sm"
                 : "bg-paper text-ink border-gold/30 hover:border-strawberry/50"
@@ -141,13 +148,21 @@ export default function SixteenReasons() {
             <motion.div
               key={item.id}
               layout
-              transition={{ type: "spring", stiffness: 280, damping: 26 }}
+              initial={{ y: 12, scale: 0.985 }}
+              whileInView={{ y: 0, scale: 1 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{
+                layout: { type: "spring", stiffness: 280, damping: 26 },
+                y: { duration: 0.45, delay: (idx % 4) * 0.04, ease: EASE_EDITORIAL },
+                scale: { duration: 0.45, delay: (idx % 4) * 0.04, ease: EASE_EDITORIAL },
+              }}
               whileHover={{ y: -3 }}
               className="group relative h-44 sm:h-64 w-full text-left perspective-1000 select-none"
             >
               <motion.div
                 role="button"
                 tabIndex={0}
+                data-cursor-theme={isFlipped ? "dark" : undefined}
                 aria-pressed={isFlipped}
                 onClick={() => toggleCard(item.id)}
                 onKeyDown={(e) => {
@@ -157,8 +172,8 @@ export default function SixteenReasons() {
                   }
                 }}
                 animate={{ rotateY: isFlipped ? 180 : 0 }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                className="w-full h-full relative transform-3d cursor-pointer outline-hidden rounded-2xl focus-visible:ring-2 focus-visible:ring-strawberry"
+                transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
+                className="w-full h-full relative transform-3d cursor-pointer outline-hidden rounded-[18px] focus-visible:ring-2 focus-visible:ring-strawberry"
               >
                 {/* FRONT FACE: Cream Parchment & Gold Filigree */}
                 <div
@@ -195,6 +210,7 @@ export default function SixteenReasons() {
 
                 {/* BACK FACE: Deep Velvet Plum & Gold Prose */}
                 <div
+                  data-cursor-theme="dark"
                   className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#3A0E34] via-[#2B0A28] to-[#1D051B] p-3.5 sm:p-5 flex flex-col justify-between border border-gold/55 shadow-[0_18px_40px_rgba(43,21,36,0.28)] backface-hidden overflow-hidden text-paper"
                   style={{
                     backfaceVisibility: "hidden",
@@ -210,7 +226,7 @@ export default function SixteenReasons() {
                     <button
                       type="button"
                       onClick={(e) => toggleFavorite(e, item.id)}
-                      className="p-1.5 rounded-full hover:bg-white/10 text-paper/80 transition-colors cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] -mr-2.5 -my-2.5 rounded-full hover:bg-white/10 text-paper/80 transition-colors cursor-pointer flex items-center justify-center"
                       title={isFavorited ? "Remove from favorites" : "Favorite this reason"}
                       aria-label={isFavorited ? "Remove favorite" : "Add to favorites"}
                     >

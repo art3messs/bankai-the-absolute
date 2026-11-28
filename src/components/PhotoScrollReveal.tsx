@@ -129,7 +129,7 @@ export default function PhotoScrollReveal() {
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          data-cursor="DRAG"
+          data-cursor-mode="drag"
           style={{ touchAction: "pan-y" }}
           className={`relative w-full aspect-[4/5] sm:aspect-[16/10] rounded-[14px] overflow-hidden border transition-colors cursor-ew-resize select-none bg-stone-900 outline-hidden focus-visible:ring-2 focus-visible:ring-strawberry ${
             isDragging ? "border-strawberry/70" : "border-gold/30"

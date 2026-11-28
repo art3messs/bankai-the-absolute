@@ -4,9 +4,9 @@ import React, { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import confetti from "canvas-confetti";
 import { X, Disc3, ArrowUpRight } from "lucide-react";
 import { EASE_EDITORIAL } from "@/lib/motion";
+import { useDialogAccessibility } from "@/lib/useDialogAccessibility";
 import { BIRTHDAY_CONFIG } from "@/data/config";
 import { COPY } from "@/data/copy";
 import Magnetic from "@/components/ui/Magnetic";
@@ -42,40 +42,25 @@ export default function NavigationOverlay({
   returnFocusRef,
 }: NavigationOverlayProps) {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const navigatedRef = useRef(false);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (isOpen) {
+      navigatedRef.current = false;
+    }
+  }, [isOpen]);
 
-    try {
-      confetti.reset();
-    } catch {}
-
-    const returnEl = returnFocusRef?.current;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const focusTimer = setTimeout(() => {
-      closeBtnRef.current?.focus();
-    }, 60);
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.preventDefault();
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      clearTimeout(focusTimer);
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-      returnEl?.focus();
-    };
-  }, [isOpen, onClose, returnFocusRef]);
+  useDialogAccessibility({
+    isOpen,
+    onClose,
+    dialogRef,
+    initialFocusRef: closeBtnRef,
+    returnFocusRef,
+    restoreFocus: () => !navigatedRef.current,
+  });
 
   const activeItem =
     destinations.find((d) => d.id === hoveredId) ||
@@ -90,15 +75,20 @@ export default function NavigationOverlay({
 
   const handleNavigate = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     e.preventDefault();
+    navigatedRef.current = true;
     onClose();
     setTimeout(() => {
       if (href === "#top") {
         window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
-      const target = document.querySelector(href);
+      const target = document.querySelector<HTMLElement>(href);
       if (target) {
         target.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (!target.hasAttribute("tabindex")) {
+          target.setAttribute("tabindex", "-1");
+        }
+        target.focus({ preventScroll: true });
       }
     }, 180);
   };
@@ -109,6 +99,8 @@ export default function NavigationOverlay({
     <AnimatePresence>
       {isOpen && (
         <motion.div
+          ref={dialogRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label="Site chapter navigation"

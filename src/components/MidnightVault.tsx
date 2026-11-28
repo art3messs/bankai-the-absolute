@@ -201,7 +201,10 @@ export default function MidnightVault() {
                   <span>{COPY.vault.videoTitle}</span>
                 </div>
 
-                <div className="relative aspect-video max-w-md mx-auto rounded-xl overflow-hidden shadow-md border border-gold/30 bg-stone-950">
+                <div
+                  data-cursor-theme="dark"
+                  className="relative aspect-video max-w-md mx-auto rounded-xl overflow-hidden shadow-md border border-gold/30 bg-stone-950"
+                >
                   <video
                     controls
                     autoPlay

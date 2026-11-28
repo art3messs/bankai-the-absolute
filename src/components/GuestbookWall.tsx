@@ -1,11 +1,14 @@
 "use client";
 
-import React, { useState, useEffect, useSyncExternalStore } from "react";
+import React, { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, X, CheckCircle2 } from "lucide-react";
-import confetti from "canvas-confetti";
 import { COPY } from "@/data/copy";
+import { EASE_EDITORIAL, VIEWPORT_ONCE, modalOverlayVariants, modalSurfaceVariants } from "@/lib/motion";
+import { useDialogAccessibility } from "@/lib/useDialogAccessibility";
+import { SectionMasthead } from "@/components/ui/TextReveal";
+import Magnetic from "@/components/ui/Magnetic";
 
 interface Wish {
   id: string;
@@ -37,6 +40,9 @@ export default function GuestbookWall() {
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
   const [reviewError, setReviewError] = useState("");
   const [needsVaultUnlock, setNeedsVaultUnlock] = useState(false);
+  const openModalBtnRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     fetch("/api/wishes")
@@ -72,19 +78,13 @@ export default function GuestbookWall() {
     return () => window.removeEventListener("harleen:vault-unlocked", onVaultUnlocked);
   }, []);
 
-  useEffect(() => {
-    if (!isModalOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsModalOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, [isModalOpen]);
+  useDialogAccessibility({
+    isOpen: isModalOpen,
+    onClose: () => setIsModalOpen(false),
+    dialogRef,
+    initialFocusRef: nameInputRef,
+    returnFocusRef: openModalBtnRef,
+  });
 
   const handlePostNote = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,12 +116,6 @@ export default function GuestbookWall() {
       setName("");
       setMessage("");
       setIsModalOpen(false);
-      confetti({
-        particleCount: 55,
-        spread: 75,
-        origin: { y: 0.6 },
-        colors: ["#D4285A", "#F4B9C9", "#C89B3C", "#FFF9FA"],
-      });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Could not post note.";
       setPostError(msg);
@@ -160,12 +154,6 @@ export default function GuestbookWall() {
       }
 
       setReviewSubmitted(true);
-      confetti({
-        particleCount: 65,
-        spread: 85,
-        origin: { y: 0.6 },
-        colors: ["#D4285A", "#F4B9C9", "#C89B3C", "#FFF9FA"],
-      });
       try {
         if (typeof window !== "undefined") {
           localStorage.setItem("harleen_review_sent", "true");
@@ -180,16 +168,22 @@ export default function GuestbookWall() {
   };
 
   return (
-    <section id="notes" className="relative z-10 max-w-4xl mx-auto px-4 py-8 sm:py-12 flex flex-col items-center text-center">
-      <h2 className="font-serif text-3xl sm:text-5xl text-ink font-normal">
-        {COPY.writeBack.heading}
-      </h2>
-      <p className="font-hand text-2xl sm:text-3xl text-ink/80 mt-2">
-        &ldquo;{COPY.writeBack.subtitle}&rdquo;
-      </p>
+    <section id="notes" className="relative max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-14 flex flex-col items-center text-center">
+      <SectionMasthead
+        index="08"
+        eyebrow="Correspondence"
+        heading={COPY.writeBack.heading}
+        subtitle={COPY.writeBack.subtitle}
+      />
 
       {/* Reaction Capsule Card */}
-      <div className="w-full max-w-xl mt-8 p-6 sm:p-8 rounded-[28px] paper-card text-left">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={VIEWPORT_ONCE}
+        transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
+        className="w-full max-w-2xl mt-7 p-6 sm:p-8 rounded-[22px] editorial-frame text-left"
+      >
         {!reviewSubmitted ? (
           <form onSubmit={handleSubmitReview} className="flex flex-col gap-4">
             <label className="font-serif text-lg sm:text-xl text-ink font-normal">
@@ -202,7 +196,7 @@ export default function GuestbookWall() {
                   type="button"
                   key={opt}
                   onClick={() => setSelectedReaction(opt)}
-                  className={`px-3.5 py-2 min-h-[38px] rounded-full text-xs font-sans transition-all cursor-pointer ${
+                  className={`px-3.5 py-2 min-h-[40px] rounded-full text-xs font-sans transition-all cursor-pointer ${
                     selectedReaction === opt
                       ? "bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper font-semibold shadow-sm border border-gold-light/35"
                       : "bg-paper text-ink/85 border border-gold/30 hover:border-strawberry/50"
@@ -236,13 +230,15 @@ export default function GuestbookWall() {
               </div>
             )}
 
-            <button
-              type="submit"
-              disabled={isSubmittingReview}
-              className="py-2.5 px-6 min-h-[42px] rounded-full bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper border border-gold-light/30 text-xs font-sans font-semibold hover:brightness-110 disabled:opacity-50 transition-all self-start cursor-pointer shadow-sm"
-            >
-              {isSubmittingReview ? COPY.writeBack.reviewSubmittingButton : COPY.writeBack.reviewSubmitButton}
-            </button>
+            <Magnetic strength={0.22} maxOffset={6}>
+              <button
+                type="submit"
+                disabled={isSubmittingReview}
+                className="py-2.5 px-6 min-h-[44px] rounded-full bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper border border-gold-light/30 text-xs font-sans font-semibold hover:brightness-110 disabled:opacity-50 transition-all self-start cursor-pointer shadow-sm"
+              >
+                {isSubmittingReview ? COPY.writeBack.reviewSubmittingButton : COPY.writeBack.reviewSubmitButton}
+              </button>
+            </Magnetic>
           </form>
         ) : (
           <div className="flex items-center gap-3 py-2 text-strawberry">
@@ -252,7 +248,7 @@ export default function GuestbookWall() {
             </p>
           </div>
         )}
-      </div>
+      </motion.div>
 
       {/* Handwritten Notes Wall */}
       <div className="w-full mt-12">
@@ -266,14 +262,17 @@ export default function GuestbookWall() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[42px] rounded-full bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper border border-gold-light/30 text-xs font-sans font-semibold hover:brightness-110 transition-all cursor-pointer shadow-sm self-start sm:self-auto"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>{COPY.writeBack.leaveNoteButton}</span>
-          </button>
+          <Magnetic strength={0.22} maxOffset={6}>
+            <button
+              ref={openModalBtnRef}
+              type="button"
+              onClick={() => setIsModalOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-full bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper border border-gold-light/30 text-xs font-sans font-semibold hover:brightness-110 transition-all cursor-pointer shadow-sm self-start sm:self-auto"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>{COPY.writeBack.leaveNoteButton}</span>
+            </button>
+          </Magnetic>
         </div>
 
         {isLoading && (
@@ -324,19 +323,26 @@ export default function GuestbookWall() {
         createPortal(
           <AnimatePresence>
             {isModalOpen && (
-              <div
+              <motion.div
+                ref={dialogRef}
+                tabIndex={-1}
                 role="dialog"
                 aria-modal="true"
                 aria-label={COPY.writeBack.leaveNoteButton}
+                variants={modalOverlayVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
                 onClick={() => setIsModalOpen(false)}
-                className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-ink/70 backdrop-blur-sm"
+                className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-ink/75 backdrop-blur-sm"
               >
                 <motion.div
-                  initial={{ scale: 0.94, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0.94, opacity: 0 }}
+                  variants={modalSurfaceVariants}
+                  initial="hidden"
+                  animate="visible"
+                  exit="exit"
                   onClick={(e) => e.stopPropagation()}
-                  className="relative max-w-md w-full paper-card rounded-3xl p-6 text-left shadow-2xl"
+                  className="relative max-w-md w-full editorial-frame rounded-[22px] p-6 text-left shadow-2xl"
                 >
                   <div className="flex items-center justify-between pb-3 border-b border-gold/20 mb-4">
                     <h4 className="font-serif text-xl text-ink font-normal">
@@ -346,7 +352,7 @@ export default function GuestbookWall() {
                       type="button"
                       onClick={() => setIsModalOpen(false)}
                       aria-label="Close note modal"
-                      className="w-9 h-9 rounded-full hover:bg-mauve/10 flex items-center justify-center text-ink cursor-pointer"
+                      className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full hover:bg-mauve/10 flex items-center justify-center text-ink cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -358,6 +364,7 @@ export default function GuestbookWall() {
                         {COPY.writeBack.formNameLabel}
                       </label>
                       <input
+                        ref={nameInputRef}
                         type="text"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
@@ -393,7 +400,7 @@ export default function GuestbookWall() {
                             type="button"
                             key={s}
                             onClick={() => setSelectedStamp(s)}
-                            className={`w-9 h-9 rounded-full flex items-center justify-center text-sm transition-all cursor-pointer ${
+                            className={`w-11 h-11 min-w-[44px] min-h-[44px] rounded-full flex items-center justify-center text-base transition-all cursor-pointer ${
                               selectedStamp === s
                                 ? "bg-strawberry/15 border-2 border-strawberry scale-105"
                                 : "bg-paper border border-gold/30 hover:border-strawberry/40"
@@ -414,13 +421,13 @@ export default function GuestbookWall() {
                     <button
                       type="submit"
                       disabled={isPosting}
-                      className="mt-2 py-3 rounded-full bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper border border-gold-light/30 font-sans font-semibold text-xs uppercase tracking-wider hover:brightness-110 disabled:opacity-50 transition-all cursor-pointer text-center shadow-sm"
+                      className="mt-2 py-3 min-h-[44px] rounded-full bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper border border-gold-light/30 font-sans font-semibold text-xs uppercase tracking-wider hover:brightness-110 disabled:opacity-50 transition-all cursor-pointer text-center shadow-sm"
                     >
                       {isPosting ? COPY.writeBack.formPostingButton : COPY.writeBack.formSubmitButton}
                     </button>
                   </form>
                 </motion.div>
-              </div>
+              </motion.div>
             )}
           </AnimatePresence>,
           document.body
