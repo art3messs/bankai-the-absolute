@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef, useMemo, useSyncExternalStore } fro
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
+import confetti from "canvas-confetti";
 import {
   X,
   Heart,
@@ -14,6 +15,8 @@ import {
   Play,
   Pause,
 } from "lucide-react";
+import { EASE_EDITORIAL, modalOverlayVariants, modalSurfaceVariants } from "@/lib/motion";
+import Magnetic from "@/components/ui/Magnetic";
 import { MediaItem } from "@/data/mediaCatalog";
 import { CAPTIONS } from "@/data/captions";
 
@@ -63,6 +66,10 @@ export default function PhotoLightbox({
   // Body scroll lock & Escape / Arrow navigation
   useEffect(() => {
     if (!currentMedia) return;
+
+    try {
+      confetti.reset();
+    } catch {}
 
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -160,6 +167,16 @@ export default function PhotoLightbox({
       ? captionData.line
       : currentMedia?.caption;
 
+  const aspectRatio = currentMedia?.aspectRatio || "portrait";
+  const isLandscapeMedia = aspectRatio === "landscape";
+  const isSquareMedia = aspectRatio === "square";
+  const modalMaxWidthClass = isLandscapeMedia ? "max-w-4xl" : "max-w-2xl";
+  const frameSizeClass = isLandscapeMedia
+    ? "w-full aspect-[16/10] sm:aspect-[16/9] max-h-[54dvh] sm:max-h-[62dvh]"
+    : isSquareMedia
+    ? "w-full max-w-[300px] sm:max-w-[440px] aspect-square max-h-[54dvh] sm:max-h-[62dvh]"
+    : "w-full max-w-[272px] sm:max-w-[385px] aspect-[3/4] max-h-[54dvh] sm:max-h-[64dvh]";
+
   if (!mounted) return null;
 
   return createPortal(
@@ -170,122 +187,161 @@ export default function PhotoLightbox({
           role="dialog"
           aria-modal="true"
           aria-label={currentMedia.title || "Photo lightbox"}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
+          variants={modalOverlayVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
           onClick={onClose}
-          className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 bg-ink/80 backdrop-blur-md overflow-y-auto"
+          className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 bg-ink/82 backdrop-blur-md overflow-y-auto"
         >
           <motion.div
-            initial={{ scale: 0.94, opacity: 0, y: 15 }}
-            animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.94, opacity: 0, y: 15 }}
-            transition={{ type: "spring", damping: 28, stiffness: 320 }}
+            variants={modalSurfaceVariants}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
             onClick={(e) => e.stopPropagation()}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="relative max-w-4xl w-full m-auto my-auto max-h-[calc(100dvh-2rem)] paper-card p-4 sm:p-6 rounded-[28px] shadow-2xl flex flex-col items-center overflow-hidden"
+            className={`relative ${modalMaxWidthClass} w-full m-auto my-auto max-h-[calc(100dvh-1.5rem)] editorial-frame p-4 sm:p-6 rounded-[22px] shadow-2xl flex flex-col items-center overflow-y-auto transition-[max-width] duration-200`}
           >
             {/* Top Bar */}
-            <div className="relative z-10 w-full flex items-center justify-between pb-3 border-b border-gold/20 mb-3 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="font-sans text-strawberry font-semibold uppercase tracking-wider text-[11px]">
+            <div className="relative z-10 w-full flex items-center justify-between pb-3 border-b border-gold/25 mb-3 text-xs shrink-0">
+              <div className="flex items-center gap-2.5">
+                <span className="font-sans text-strawberry font-semibold uppercase tracking-[0.2em] text-[10px]">
                   {currentMedia.type === "video" ? "Motion Clip" : "Photographic Still"}
                 </span>
                 {hasMultiple && (
-                  <span className="text-mauve font-sans text-xs">
-                    ({currentIndex + 1} of {items.length})
+                  <span className="text-mauve font-mono text-[11px]">
+                    {String(currentIndex + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")}
                   </span>
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={onClose}
-                className="w-10 h-10 rounded-full bg-mauve/10 hover:bg-mauve/20 text-ink flex items-center justify-center transition-all active:scale-95 cursor-pointer"
-                title="Close (Esc)"
-                aria-label="Close lightbox"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <Magnetic strength={0.2} maxOffset={5}>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  data-cursor="CLOSE"
+                  className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-mauve/10 hover:bg-mauve/20 text-ink flex items-center justify-center transition-all active:scale-95 cursor-pointer"
+                  title="Close (Esc)"
+                  aria-label="Close lightbox"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </Magnetic>
             </div>
 
-            {/* Media Showcase */}
-            <div className="relative w-full aspect-[4/5] sm:aspect-[16/10] max-h-[60vh] rounded-2xl overflow-hidden bg-stone-950 border border-gold/25 flex items-center justify-center">
-              {currentMedia.type === "video" ? (
-                <div className="relative w-full h-full flex items-center justify-center bg-black">
-                  <video
-                    ref={videoRef}
-                    src={currentMedia.src}
-                    poster={currentMedia.poster || undefined}
-                    playsInline
-                    autoPlay
-                    loop
-                    muted={isMuted}
-                    className="w-full h-full object-contain"
-                    onClick={togglePlay}
-                    onPlay={() => setIsPlaying(true)}
-                    onPause={() => setIsPlaying(false)}
-                  />
-
-                  {!isPlaying && (
-                    <div
-                      onClick={togglePlay}
-                      className="absolute inset-0 bg-black/40 flex items-center justify-center cursor-pointer"
+            {/* Aspect-Adapted Exhibition Well + Nav Controls */}
+            <div
+              className={`relative w-full rounded-[16px] flex items-center justify-center shrink-0 ${
+                isLandscapeMedia
+                  ? "bg-[#160714] border border-gold/25 overflow-hidden"
+                  : "bg-[#F8ECF1]/75 border border-gold/25 py-2 sm:py-3 px-2 sm:px-14"
+              }`}
+            >
+              <div
+                data-cursor-theme="dark"
+                className={`relative ${frameSizeClass} rounded-[12px] overflow-hidden bg-[#160714] flex items-center justify-center ${
+                  isLandscapeMedia ? "" : "border border-gold/25 shadow-[0_14px_34px_rgba(43,21,36,0.18)]"
+                }`}
+              >
+                <AnimatePresence mode="sync" initial={false}>
+                  {currentMedia.type === "video" ? (
+                    <motion.div
+                      key={currentMedia.id}
+                      initial={{ opacity: 0, scale: 0.99 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, transition: { duration: 0.14 } }}
+                      transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
+                      className="relative w-full h-full flex items-center justify-center bg-[#160714]"
                     >
-                      <div className="w-14 h-14 rounded-full bg-paper/20 backdrop-blur-md border border-paper/40 flex items-center justify-center shadow-lg">
-                        <Play className="w-7 h-7 text-paper fill-paper ml-1" />
+                      <video
+                        ref={videoRef}
+                        src={currentMedia.src}
+                        poster={currentMedia.poster || undefined}
+                        playsInline
+                        autoPlay
+                        loop
+                        muted={isMuted}
+                        data-cursor={isPlaying ? "PAUSE" : "PLAY"}
+                        className="w-full h-full object-contain"
+                        onClick={togglePlay}
+                        onPlay={() => setIsPlaying(true)}
+                        onPause={() => setIsPlaying(false)}
+                      />
+
+                      {!isPlaying && (
+                        <div
+                          onClick={togglePlay}
+                          data-cursor="PLAY"
+                          className="absolute inset-0 bg-black/40 flex items-center justify-center cursor-pointer"
+                        >
+                          <div className="w-14 h-14 rounded-full bg-paper/20 backdrop-blur-md border border-paper/40 flex items-center justify-center shadow-lg">
+                            <Play className="w-7 h-7 text-paper fill-paper ml-1" />
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="absolute bottom-3 right-3 z-20 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={toggleMute}
+                          data-cursor={isMuted ? "UNMUTE" : "MUTE"}
+                          className="px-3 py-1.5 min-h-[40px] rounded-full bg-black/75 hover:bg-black/90 backdrop-blur-md text-white text-xs flex items-center gap-1.5 border border-white/20 shadow-md cursor-pointer"
+                        >
+                          {isMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-300" /> : <Volume2 className="w-3.5 h-3.5 text-green-300" />}
+                          <span className="text-[10px] font-sans">{isMuted ? "MUTED" : "SOUND ON"}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={togglePlay}
+                          data-cursor={isPlaying ? "PAUSE" : "PLAY"}
+                          className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-black/75 hover:bg-black/90 backdrop-blur-md text-white flex items-center justify-center border border-white/20 shadow-md cursor-pointer"
+                          aria-label={isPlaying ? "Pause video" : "Play video"}
+                        >
+                          {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5 fill-white" />}
+                        </button>
                       </div>
-                    </div>
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key={currentMedia.id}
+                      initial={{ opacity: 0, scale: 0.99 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, transition: { duration: 0.14 } }}
+                      transition={{ duration: 0.2, ease: EASE_EDITORIAL }}
+                      className="absolute inset-0"
+                    >
+                      <Image
+                        src={currentMedia.src}
+                        alt={currentMedia.title}
+                        fill
+                        sizes={isLandscapeMedia ? "(max-width: 1024px) 100vw, 896px" : "(max-width: 640px) 280px, 400px"}
+                        className="object-contain"
+                        priority
+                      />
+                    </motion.div>
                   )}
-
-                  <div className="absolute bottom-3 right-3 z-20 flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={toggleMute}
-                      className="px-3 py-1.5 min-h-[36px] rounded-full bg-black/75 hover:bg-black/90 backdrop-blur-md text-white text-xs flex items-center gap-1.5 border border-white/20 shadow-md cursor-pointer"
-                    >
-                      {isMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-300" /> : <Volume2 className="w-3.5 h-3.5 text-green-300" />}
-                      <span className="text-[10px] font-sans">{isMuted ? "MUTED" : "SOUND ON"}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={togglePlay}
-                      className="w-9 h-9 rounded-full bg-black/75 hover:bg-black/90 backdrop-blur-md text-white flex items-center justify-center border border-white/20 shadow-md cursor-pointer"
-                      aria-label={isPlaying ? "Pause video" : "Play video"}
-                    >
-                      {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5 fill-white" />}
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="relative w-full h-full">
-                  <Image
-                    src={currentMedia.src}
-                    alt={currentMedia.title}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 896px"
-                    className="object-contain"
-                    priority
-                  />
-                </div>
-              )}
+                </AnimatePresence>
+              </div>
 
               {hasMultiple && (
                 <>
                   <button
                     type="button"
+                    data-cursor="PREV"
                     onClick={() => onNavigate && onNavigate((currentIndex - 1 + items.length) % items.length)}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-paper/90 hover:bg-paper backdrop-blur-md text-ink flex items-center justify-center border border-gold/30 shadow-md cursor-pointer transition-transform hover:scale-105"
+                    className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-paper/95 hover:bg-paper text-ink flex items-center justify-center border border-gold/35 shadow-md cursor-pointer transition-transform hover:scale-105"
                     aria-label="Previous photo"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
                   <button
                     type="button"
+                    data-cursor="NEXT"
                     onClick={() => onNavigate && onNavigate((currentIndex + 1) % items.length)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-paper/90 hover:bg-paper backdrop-blur-md text-ink flex items-center justify-center border border-gold/30 shadow-md cursor-pointer transition-transform hover:scale-105"
+                    className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-20 w-11 h-11 min-w-[44px] min-h-[44px] rounded-full bg-paper/95 hover:bg-paper text-ink flex items-center justify-center border border-gold/35 shadow-md cursor-pointer transition-transform hover:scale-105"
                     aria-label="Next photo"
                   >
                     <ChevronRight className="w-5 h-5" />
@@ -300,21 +356,23 @@ export default function PhotoLightbox({
                 <span className="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-sans font-semibold uppercase tracking-wider bg-strawberry/10 text-strawberry border border-gold/25">
                   {currentMedia.category}
                 </span>
-                <h3 className="font-serif text-lg sm:text-xl text-ink font-normal leading-tight">
+                <h3 className="font-serif text-lg sm:text-xl text-ink font-normal leading-tight text-balance">
                   {currentMedia.title}
                 </h3>
                 {displayCaption && (
-                  <p className="font-hand text-xl text-mauve leading-snug">
+                  <p className="font-hand text-xl sm:text-2xl text-ink/80 leading-snug text-balance">
                     &ldquo;{displayCaption}&rdquo;
                   </p>
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={spawnHearts}
-                className="relative px-5 py-2.5 min-h-[42px] rounded-full bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper text-xs font-sans font-semibold uppercase tracking-wider flex items-center gap-2 border border-gold-light/35 shadow-sm hover:brightness-110 active:scale-95 transition-all cursor-pointer"
-              >
+              <Magnetic strength={0.22} maxOffset={6}>
+                <button
+                  type="button"
+                  data-cursor="LOVE"
+                  onClick={spawnHearts}
+                  className="relative px-5 py-2.5 min-h-[42px] rounded-full bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper text-xs font-sans font-semibold uppercase tracking-wider flex items-center gap-2 border border-gold-light/35 shadow-sm hover:brightness-110 active:scale-95 transition-all cursor-pointer"
+                >
                 <Heart className="w-3.5 h-3.5 fill-paper animate-pulse" />
                 <span>Send Pucchi 🤍</span>
 
@@ -326,10 +384,11 @@ export default function PhotoLightbox({
                     transition={{ duration: 1, ease: "easeOut" }}
                     className="absolute text-strawberry pointer-events-none text-base font-bold"
                   >
-                    ♥
+                  ♥
                   </motion.span>
                 ))}
-              </button>
+                </button>
+              </Magnetic>
             </div>
           </motion.div>
         </motion.div>
