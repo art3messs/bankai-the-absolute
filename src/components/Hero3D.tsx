@@ -90,10 +90,14 @@ export default function Hero3D() {
       ref={sectionRef}
       className="relative max-w-6xl mx-auto px-4 sm:px-8 pt-4 sm:pt-14 pb-10 sm:pb-16"
     >
-      {/* Diffused Studio Lighting Behind Split */}
+      {/* Diffused Studio Lighting Behind Split (radial gradient — zero blur pass) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-6 right-1/4 w-80 h-80 sm:w-[460px] sm:h-[460px] rounded-full bg-gradient-to-br from-strawberry/18 via-gold-light/26 to-transparent blur-3xl -z-10"
+        className="pointer-events-none absolute top-6 right-1/4 w-80 h-80 sm:w-[460px] sm:h-[460px] rounded-full -z-10"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(246,229,182,0.28) 0%, rgba(212,40,90,0.1) 44%, transparent 72%)",
+        }}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">

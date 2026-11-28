@@ -91,18 +91,18 @@ export default function PhotoScrollReveal() {
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-4 -z-10 rounded-[32px] blur-2xl transition-opacity duration-300"
+          className="pointer-events-none absolute -inset-4 -z-10 rounded-[32px] transition-opacity duration-300"
           style={{
-            opacity: 0.28 + (sliderPos / 100) * 0.4,
-            background: "radial-gradient(circle at 22% 50%, rgba(200,155,60,0.4), transparent 65%)",
+            opacity: 0.3 + (sliderPos / 100) * 0.42,
+            background: "radial-gradient(circle at 22% 50%, rgba(200,155,60,0.28), transparent 62%)",
           }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-4 -z-10 rounded-[32px] blur-2xl transition-opacity duration-300"
+          className="pointer-events-none absolute -inset-4 -z-10 rounded-[32px] transition-opacity duration-300"
           style={{
-            opacity: 0.28 + ((100 - sliderPos) / 100) * 0.4,
-            background: "radial-gradient(circle at 78% 50%, rgba(212,40,90,0.28), transparent 65%)",
+            opacity: 0.3 + ((100 - sliderPos) / 100) * 0.42,
+            background: "radial-gradient(circle at 78% 50%, rgba(212,40,90,0.2), transparent 62%)",
           }}
         />
 

@@ -5,6 +5,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Lock, Unlock, Key, HelpCircle, Video } from "lucide-react";
 import confetti from "canvas-confetti";
 import { COPY } from "@/data/copy";
+import { EASE_EDITORIAL, VIEWPORT_ONCE } from "@/lib/motion";
+import { SectionMasthead } from "@/components/ui/TextReveal";
+import Magnetic from "@/components/ui/Magnetic";
 
 export default function MidnightVault() {
   const [inputAnswer, setInputAnswer] = useState("");
@@ -74,16 +77,22 @@ export default function MidnightVault() {
   };
 
   return (
-    <section id="vault" className="relative z-10 max-w-4xl mx-auto px-4 py-8 sm:py-12 flex flex-col items-center text-center">
-      <h2 className="font-serif text-3xl sm:text-5xl text-ink font-normal">
-        {COPY.vault.heading}
-      </h2>
-      <p className="font-hand text-2xl sm:text-3xl text-ink/80 mt-2">
-        &ldquo;{COPY.vault.subtitle}&rdquo;
-      </p>
+    <section id="vault" className="relative max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-14 flex flex-col items-center text-center">
+      <SectionMasthead
+        index="07"
+        eyebrow="Restricted Keep"
+        heading={COPY.vault.heading}
+        subtitle={COPY.vault.subtitle}
+      />
 
       {/* Velvet Locket Keepsake Vault */}
-      <div className="relative w-full max-w-xl mt-7 p-6 sm:p-10 rounded-[28px] paper-card overflow-hidden">
+      <motion.div
+        initial={{ opacity: 0, y: 22 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={VIEWPORT_ONCE}
+        transition={{ duration: 0.7, ease: EASE_EDITORIAL }}
+        className="relative w-full max-w-2xl mt-7 p-6 sm:p-10 rounded-[22px] editorial-frame overflow-hidden"
+      >
         {/* Corner Filigree Framing */}
         <div className="pointer-events-none absolute top-3 left-3 w-5 h-5 border-t border-l border-gold/45 rounded-tl-lg" />
         <div className="pointer-events-none absolute bottom-3 right-3 w-5 h-5 border-b border-r border-gold/45 rounded-br-lg" />
@@ -92,8 +101,7 @@ export default function MidnightVault() {
           <div className="relative w-16 h-16 rounded-full bg-gradient-to-tr from-strawberry/15 via-gold-light/40 to-strawberry/10 border border-gold/45 text-strawberry flex items-center justify-center mb-4 shadow-sm">
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -inset-1.5 rounded-full border border-dashed border-gold/45 animate-spin"
-              style={{ animationDuration: "24s" }}
+              className="pointer-events-none absolute -inset-1.5 rounded-full border border-dashed border-gold/45"
             />
             {isUnlocked ? <Unlock className="w-6 h-6" /> : <Lock className="w-6 h-6" />}
           </div>
@@ -138,20 +146,22 @@ export default function MidnightVault() {
                 </p>
               )}
 
-              <button
-                type="submit"
-                disabled={!inputAnswer.trim() || isSubmitting}
-                className="w-full py-3 min-h-[44px] rounded-full bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper border border-gold-light/30 font-sans font-semibold text-xs uppercase tracking-widest shadow-md hover:brightness-110 disabled:opacity-50 transition-all flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <Key className="w-4 h-4" />
-                <span>{isSubmitting ? "Verifying..." : COPY.vault.submitButton}</span>
-              </button>
+              <Magnetic strength={0.22} maxOffset={6} className="w-full">
+                <button
+                  type="submit"
+                  disabled={!inputAnswer.trim() || isSubmitting}
+                  className="w-full py-3 min-h-[44px] rounded-full bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper border border-gold-light/30 font-sans font-semibold text-xs uppercase tracking-widest shadow-md hover:brightness-110 disabled:opacity-50 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Key className="w-4 h-4" />
+                  <span>{isSubmitting ? "Verifying..." : COPY.vault.submitButton}</span>
+                </button>
+              </Magnetic>
 
-              <div className="mt-4 text-center">
+              <div className="mt-3 text-center">
                 <button
                   type="button"
                   onClick={() => setShowHint(!showHint)}
-                  className="inline-flex items-center gap-1.5 text-xs text-mauve hover:text-ink font-sans transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] text-xs text-mauve hover:text-ink font-sans transition-colors cursor-pointer"
                 >
                   <HelpCircle className="w-3.5 h-3.5 text-strawberry" />
                   <span>{showHint ? COPY.vault.hideHintButton : COPY.vault.hintButton}</span>
@@ -221,7 +231,7 @@ export default function MidnightVault() {
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
+      </motion.div>
     </section>
   );
 }

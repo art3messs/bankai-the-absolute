@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@theme {
+@theme inline {
   --color-box-pink: #F4B9C9;
   --color-paper: #FFF9FA;
   --color-ink: #2B1524;
@@ -13,12 +13,6 @@
   --font-serif: var(--font-young-serif), Georgia, serif;
   --font-sans: var(--font-figtree), system-ui, sans-serif;
   --font-hand: var(--font-reenie-beanie), cursive;
-}
-
-:root {
-  --font-young-serif: var(--font-young-serif), Georgia, serif;
-  --font-figtree: var(--font-figtree), system-ui, sans-serif;
-  --font-reenie-beanie: var(--font-reenie-beanie), cursive;
 }
 
 .font-serif {
@@ -46,6 +40,10 @@
   font-family: var(--font-figtree), system-ui, sans-serif;
 }
 
+html {
+  scroll-padding-top: 5.25rem;
+}
+
 /* Layered velvet rose & warm champagne studio backdrop */
 body {
   background-color: #F4B9C9;
@@ -60,7 +58,7 @@ body {
   min-height: 100vh;
 }
 
-/* Hide default desktop cursor only when custom fairy-dust cursor is active */
+/* Hide default desktop cursor only when custom pointer-tracking cursor is active */
 @media (hover: hover) and (pointer: fine) {
   html.custom-cursor-active body,
   html.custom-cursor-active a,
@@ -69,10 +67,49 @@ body {
     cursor: none !important;
   }
 
-  input,
-  textarea {
+  html.custom-cursor-active input,
+  html.custom-cursor-active textarea,
+  html.custom-cursor-active select,
+  html.custom-cursor-active [contenteditable="true"] {
     cursor: text !important;
   }
+}
+
+/* Editorial hairline & exhibition frame accents */
+.hairline-gold {
+  border-color: rgba(200, 155, 60, 0.34);
+}
+
+.editorial-frame {
+  background: linear-gradient(155deg, rgba(255, 253, 254, 0.98) 0%, rgba(255, 246, 249, 0.94) 100%);
+  color: #2B1524;
+  border: 1px solid rgba(200, 155, 60, 0.32);
+  box-shadow:
+    0 24px 56px rgba(43, 21, 36, 0.08),
+    0 1px 3px rgba(43, 21, 36, 0.04);
+}
+
+.editorial-link {
+  position: relative;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
 }
 
 /* Accessible focus rings in strawberry */
@@ -126,26 +163,6 @@ textarea:focus-visible,
   -webkit-backface-visibility: hidden;
 }
 
-@keyframes twinkle {
-  0%, 100% {
-    opacity: 0.2;
-    transform: scale(0.8);
-  }
-  50% {
-    opacity: 0.95;
-    transform: scale(1.25);
-  }
-}
-
-@keyframes dreamyFloat {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(18px, -14px, 0) scale(1.06);
-  }
-}
-
 @keyframes eqPulse {
   0%, 100% {
     transform: scaleY(0.32);
@@ -155,16 +172,15 @@ textarea:focus-visible,
   }
 }
 
-.animate-dreamy {
-  animation: dreamyFloat 11s ease-in-out infinite;
-}
-
 .animate-vinyl {
   animation: spin 4.2s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-dreamy,
+  html {
+    scroll-behavior: auto !important;
+  }
+  .ambient-star,
   .animate-vinyl,
   .animate-spin,
   .animate-pulse {

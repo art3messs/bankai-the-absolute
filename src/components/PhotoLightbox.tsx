@@ -192,7 +192,7 @@ export default function PhotoLightbox({
           animate="visible"
           exit="exit"
           onClick={onClose}
-          className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 bg-ink/82 backdrop-blur-md overflow-y-auto"
+          className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-6 bg-ink/86 backdrop-blur-xs overflow-y-auto"
         >
           <motion.div
             variants={modalSurfaceVariants}
@@ -276,7 +276,7 @@ export default function PhotoLightbox({
                           data-cursor="PLAY"
                           className="absolute inset-0 bg-black/40 flex items-center justify-center cursor-pointer"
                         >
-                          <div className="w-14 h-14 rounded-full bg-paper/20 backdrop-blur-md border border-paper/40 flex items-center justify-center shadow-lg">
+                          <div className="w-14 h-14 rounded-full bg-paper/25 border border-paper/45 flex items-center justify-center shadow-lg">
                             <Play className="w-7 h-7 text-paper fill-paper ml-1" />
                           </div>
                         </div>
@@ -287,7 +287,7 @@ export default function PhotoLightbox({
                           type="button"
                           onClick={toggleMute}
                           data-cursor={isMuted ? "UNMUTE" : "MUTE"}
-                          className="px-3 py-1.5 min-h-[40px] rounded-full bg-black/75 hover:bg-black/90 backdrop-blur-md text-white text-xs flex items-center gap-1.5 border border-white/20 shadow-md cursor-pointer"
+                          className="px-3 py-1.5 min-h-[40px] rounded-full bg-black/80 hover:bg-black/92 text-white text-xs flex items-center gap-1.5 border border-white/20 shadow-md cursor-pointer"
                         >
                           {isMuted ? <VolumeX className="w-3.5 h-3.5 text-rose-300" /> : <Volume2 className="w-3.5 h-3.5 text-green-300" />}
                           <span className="text-[10px] font-sans">{isMuted ? "MUTED" : "SOUND ON"}</span>
@@ -297,7 +297,7 @@ export default function PhotoLightbox({
                           type="button"
                           onClick={togglePlay}
                           data-cursor={isPlaying ? "PAUSE" : "PLAY"}
-                          className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-black/75 hover:bg-black/90 backdrop-blur-md text-white flex items-center justify-center border border-white/20 shadow-md cursor-pointer"
+                          className="w-10 h-10 min-w-[40px] min-h-[40px] rounded-full bg-black/80 hover:bg-black/92 text-white flex items-center justify-center border border-white/20 shadow-md cursor-pointer"
                           aria-label={isPlaying ? "Pause video" : "Play video"}
                         >
                           {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5 fill-white" />}
@@ -373,7 +373,7 @@ export default function PhotoLightbox({
                   onClick={spawnHearts}
                   className="relative px-5 py-2.5 min-h-[42px] rounded-full bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper text-xs font-sans font-semibold uppercase tracking-wider flex items-center gap-2 border border-gold-light/35 shadow-sm hover:brightness-110 active:scale-95 transition-all cursor-pointer"
                 >
-                <Heart className="w-3.5 h-3.5 fill-paper animate-pulse" />
+                <Heart className="w-3.5 h-3.5 fill-paper" />
                 <span>Send Pucchi 🤍</span>
 
                 {hearts.map((h) => (
