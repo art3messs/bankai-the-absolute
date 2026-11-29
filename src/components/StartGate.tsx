@@ -241,11 +241,15 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
           ref={gateRef}
           tabIndex={-1}
           initial={{ opacity: 1 }}
-          exit={{
-            opacity: 0,
-            scale: 1.04,
-            transition: { duration: 0.48, ease: EASE_EDITORIAL },
-          }}
+          exit={
+            prefersReducedMotion
+              ? { opacity: 0, transition: { duration: 0 } }
+              : {
+                  opacity: 0,
+                  scale: 1.04,
+                  transition: { duration: 0.48, ease: EASE_EDITORIAL },
+                }
+          }
           style={{
             background:
               "radial-gradient(circle at 50% 38%, #58074D 0%, #2C062D 45%, #120214 100%)",
