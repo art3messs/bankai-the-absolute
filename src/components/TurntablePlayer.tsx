@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { BIRTHDAY_CONFIG } from "@/data/config";
 import { COPY } from "@/data/copy";
-import { EASE_EDITORIAL, VIEWPORT_ONCE, modalOverlayVariants, modalSurfaceVariants } from "@/lib/motion";
+import { EASE_EDITORIAL, VIEWPORT_EDITORIAL, modalOverlayVariants, modalSurfaceVariants } from "@/lib/motion";
 import { useDialogAccessibility } from "@/lib/useDialogAccessibility";
 import { SectionMasthead } from "@/components/ui/TextReveal";
 import Magnetic from "@/components/ui/Magnetic";
@@ -241,10 +241,10 @@ export default function TurntablePlayer({ autoPlayTrigger }: TurntablePlayerProp
 
       {/* Atelier Stereo Vinyl Console (Asymmetric Editorial Split) */}
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={VIEWPORT_ONCE}
-        transition={{ duration: 0.7, ease: EASE_EDITORIAL }}
+        initial={{ opacity: 0.25, y: 24, scale: 0.98 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={VIEWPORT_EDITORIAL}
+        transition={{ duration: 0.72, ease: EASE_EDITORIAL }}
         className="w-full max-w-4xl mt-7 p-4 sm:p-10 rounded-[22px] editorial-frame relative overflow-hidden"
       >
         {/* Top Deck Status Bar */}

@@ -17,6 +17,7 @@ import MidnightVault from "@/components/MidnightVault";
 import GuestbookWall from "@/components/GuestbookWall";
 import NavigationOverlay, { NavDestination } from "@/components/NavigationOverlay";
 import Magnetic from "@/components/ui/Magnetic";
+import { EditorialDivider } from "@/components/ui/ScrollChoreography";
 import { Disc3, ArrowUp, Sparkles, Menu } from "lucide-react";
 import confetti from "canvas-confetti";
 
@@ -292,51 +293,35 @@ export default function HomePage() {
       {/* Main Experience */}
       <Hero3D />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="editorial-rule" />
-      </div>
+      <EditorialDivider />
 
       <BirthdayCakeCeremony recipientName={BIRTHDAY_CONFIG.recipientName} />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="editorial-rule" />
-      </div>
+      <EditorialDivider />
 
       <PhotoScrollReveal />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="editorial-rule" />
-      </div>
+      <EditorialDivider />
 
       <TurntablePlayer autoPlayTrigger={hasStarted} />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="editorial-rule" />
-      </div>
+      <EditorialDivider />
 
       <SixteenReasons />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="editorial-rule" />
-      </div>
+      <EditorialDivider />
 
       <ThemedGalleries />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="editorial-rule" />
-      </div>
+      <EditorialDivider />
 
       <ArchivalLetter />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="editorial-rule" />
-      </div>
+      <EditorialDivider />
 
       <MidnightVault />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="editorial-rule" />
-      </div>
+      <EditorialDivider />
 
       <GuestbookWall />
 

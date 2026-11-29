@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, X, CheckCircle2 } from "lucide-react";
 import { COPY } from "@/data/copy";
-import { EASE_EDITORIAL, VIEWPORT_ONCE, modalOverlayVariants, modalSurfaceVariants } from "@/lib/motion";
+import { EASE_EDITORIAL, VIEWPORT_EDITORIAL, modalOverlayVariants, modalSurfaceVariants } from "@/lib/motion";
 import { useDialogAccessibility } from "@/lib/useDialogAccessibility";
 import { SectionMasthead } from "@/components/ui/TextReveal";
 import Magnetic from "@/components/ui/Magnetic";
@@ -178,10 +178,10 @@ export default function GuestbookWall() {
 
       {/* Reaction Capsule Card */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={VIEWPORT_ONCE}
-        transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
+        initial={{ opacity: 0.25, y: 20, scale: 0.985 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={VIEWPORT_EDITORIAL}
+        transition={{ duration: 0.68, ease: EASE_EDITORIAL }}
         className="w-full max-w-4xl mt-7 p-5 sm:p-8 rounded-[22px] editorial-frame text-left"
       >
         {!reviewSubmitted ? (
@@ -282,7 +282,13 @@ export default function GuestbookWall() {
           <p className="text-xs text-strawberry py-4 text-center">{errorMessage}</p>
         )}
 
-        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4 text-left pt-2">
+        <motion.div
+          initial={{ opacity: 0.3, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={VIEWPORT_EDITORIAL}
+          transition={{ duration: 0.68, ease: EASE_EDITORIAL }}
+          className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4 text-left pt-2"
+        >
           {wishes.map((w, idx) => (
             <div
               key={w.id}
@@ -315,7 +321,7 @@ export default function GuestbookWall() {
               </span>
             </div>
           ))}
-        </div>
+        </motion.div>
       </div>
 
       {/* Note Composer Modal (Portalled above all sections) */}

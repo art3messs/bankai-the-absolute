@@ -6,7 +6,7 @@ import confetti from "canvas-confetti";
 import { Mic, CheckCircle2, Flame, RotateCcw, Sparkles } from "lucide-react";
 import { COPY } from "@/data/copy";
 import { getBirthdayDetails } from "@/data/config";
-import { EASE_EDITORIAL } from "@/lib/motion";
+import { EASE_EDITORIAL, VIEWPORT_EDITORIAL } from "@/lib/motion";
 import { SectionMasthead } from "@/components/ui/TextReveal";
 import Magnetic from "@/components/ui/Magnetic";
 
@@ -241,7 +241,14 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
       />
 
       {/* 3D Interactive Velvet Candlelight Cake Stage */}
-      <div style={{ perspective: 1200 }} className="w-full max-w-2xl mt-7 flex justify-center select-none">
+      <motion.div
+        initial={{ opacity: 0.25, y: 24, scale: 0.975 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={VIEWPORT_EDITORIAL}
+        transition={{ duration: 0.72, ease: EASE_EDITORIAL }}
+        style={{ perspective: 1200 }}
+        className="w-full max-w-2xl mt-7 flex justify-center select-none"
+      >
         <motion.div
           ref={stageRef}
           onMouseMove={handleMouseMove}
@@ -597,7 +604,7 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
             </p>
           )}
         </motion.div>
-      </div>
+      </motion.div>
 
       {/* Wish Made Celebration Banner */}
       <AnimatePresence>
