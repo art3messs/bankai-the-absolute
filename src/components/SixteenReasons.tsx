@@ -160,24 +160,23 @@ export default function SixteenReasons() {
               className="group relative h-44 sm:h-64 w-full text-left perspective-1000 select-none"
             >
               <motion.div
-                role="button"
-                tabIndex={0}
+                data-reason-card={item.id}
                 data-cursor-theme={isFlipped ? "dark" : undefined}
-                aria-pressed={isFlipped}
-                onClick={() => toggleCard(item.id)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    toggleCard(item.id);
-                  }
-                }}
                 animate={{ rotateY: isFlipped ? 180 : 0 }}
                 transition={{ duration: 0.55, ease: EASE_EDITORIAL }}
-                className="w-full h-full relative transform-3d cursor-pointer outline-hidden rounded-[18px] focus-visible:ring-2 focus-visible:ring-strawberry"
+                className="w-full h-full relative transform-3d rounded-[18px]"
               >
                 {/* FRONT FACE: Cream Parchment & Gold Filigree */}
-                <div
-                  className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#FFFDFD] via-[#FFF6F8] to-[#FCEAF0] p-3.5 sm:p-5 flex flex-col justify-between border border-gold/35 shadow-[0_12px_30px_rgba(43,21,36,0.07)] backface-hidden overflow-hidden"
+                <button
+                  type="button"
+                  onClick={() => toggleCard(item.id)}
+                  aria-pressed={isFlipped}
+                  aria-hidden={isFlipped}
+                  tabIndex={isFlipped ? -1 : 0}
+                  aria-label={`Reveal reason ${item.id}: ${item.title}`}
+                  className={`absolute inset-0 w-full h-full text-left rounded-2xl bg-gradient-to-br from-[#FFFDFD] via-[#FFF6F8] to-[#FCEAF0] p-3.5 sm:p-5 flex flex-col justify-between border border-gold/35 shadow-[0_12px_30px_rgba(43,21,36,0.07)] backface-hidden overflow-hidden cursor-pointer outline-hidden focus-visible:ring-2 focus-visible:ring-strawberry ${
+                    isFlipped ? "pointer-events-none" : ""
+                  }`}
                   style={{ backfaceVisibility: "hidden" }}
                 >
                   {/* Delicate Inner Double Frame */}
@@ -188,7 +187,7 @@ export default function SixteenReasons() {
                     className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-gold-light/30 to-transparent -skew-x-12"
                   />
 
-                  <div className="relative z-10 flex items-center justify-between">
+                  <div className="relative z-10 flex items-center justify-between w-full">
                     <span className="font-serif text-xs sm:text-base font-bold text-foil">
                       N° {item.id < 10 ? `0${item.id}` : item.id}
                     </span>
@@ -206,27 +205,39 @@ export default function SixteenReasons() {
                     <span className="text-gold">✦</span>
                     <span>{COPY.reasons.flipPrompt}</span>
                   </span>
-                </div>
+                </button>
 
                 {/* BACK FACE: Deep Velvet Plum & Gold Prose */}
                 <div
                   data-cursor-theme="dark"
-                  className="absolute inset-0 rounded-2xl bg-gradient-to-br from-[#3A0E34] via-[#2B0A28] to-[#1D051B] p-3.5 sm:p-5 flex flex-col justify-between border border-gold/55 shadow-[0_18px_40px_rgba(43,21,36,0.28)] backface-hidden overflow-hidden text-paper"
+                  aria-hidden={!isFlipped}
+                  className={`absolute inset-0 rounded-2xl bg-gradient-to-br from-[#3A0E34] via-[#2B0A28] to-[#1D051B] p-3.5 sm:p-5 flex flex-col justify-between border border-gold/55 shadow-[0_18px_40px_rgba(43,21,36,0.28)] backface-hidden overflow-hidden text-paper ${
+                    !isFlipped ? "pointer-events-none" : ""
+                  }`}
                   style={{
                     backfaceVisibility: "hidden",
                     transform: "rotateY(180deg)",
                   }}
                 >
-                  <div className="pointer-events-none absolute inset-2 rounded-xl border border-gold-light/20" />
+                  <button
+                    type="button"
+                    onClick={() => toggleCard(item.id)}
+                    aria-pressed={isFlipped}
+                    tabIndex={isFlipped ? 0 : -1}
+                    aria-label={`Flip back reason ${item.id}: ${item.title}`}
+                    className="absolute inset-0 w-full h-full rounded-2xl cursor-pointer outline-hidden focus-visible:ring-2 focus-visible:ring-gold-light z-10"
+                  />
+                  <div className="pointer-events-none absolute inset-2 rounded-xl border border-gold-light/20 z-10" />
 
-                  <div className="relative z-10 flex items-center justify-between">
+                  <div className="pointer-events-none relative z-20 flex items-center justify-between">
                     <span className="text-[10px] font-sans text-gold-light font-semibold uppercase tracking-widest">
                       {item.id < 10 ? `0${item.id}` : item.id} • Truth
                     </span>
                     <button
                       type="button"
+                      tabIndex={isFlipped ? 0 : -1}
                       onClick={(e) => toggleFavorite(e, item.id)}
-                      className="w-11 h-11 min-w-[44px] min-h-[44px] -mr-2.5 -my-2.5 rounded-full hover:bg-white/10 text-paper/80 transition-colors cursor-pointer flex items-center justify-center"
+                      className="pointer-events-auto w-11 h-11 min-w-[44px] min-h-[44px] -mr-2.5 -my-2.5 rounded-full hover:bg-white/10 text-paper/80 transition-colors cursor-pointer flex items-center justify-center outline-hidden focus-visible:ring-2 focus-visible:ring-gold-light"
                       title={isFavorited ? "Remove from favorites" : "Favorite this reason"}
                       aria-label={isFavorited ? "Remove favorite" : "Add to favorites"}
                     >
@@ -240,11 +251,11 @@ export default function SixteenReasons() {
                     </button>
                   </div>
 
-                  <p className="relative z-10 font-sans text-xs sm:text-sm text-paper/95 leading-relaxed my-auto">
+                  <p className="pointer-events-none relative z-20 font-sans text-xs sm:text-sm text-paper/95 leading-relaxed my-auto">
                     {item.body}
                   </p>
 
-                  <span className="relative z-10 text-[10px] font-sans text-gold-light/70 text-right">
+                  <span className="pointer-events-none relative z-20 text-[10px] font-sans text-gold-light/70 text-right">
                     {COPY.reasons.unflipPrompt}
                   </span>
                 </div>
