@@ -55,6 +55,7 @@ export default function TurntablePlayer({ autoPlayTrigger }: TurntablePlayerProp
   const [showTapForMusic, setShowTapForMusic] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const isFirstMount = useRef(true);
+  const playAttemptRef = useRef(false);
 
   const formatTime = (secs: number) => {
     if (isNaN(secs) || secs < 0) return "0:00";
@@ -106,9 +107,17 @@ export default function TurntablePlayer({ autoPlayTrigger }: TurntablePlayerProp
     };
 
     const handleStartAudio = () => {
-      if (!audioRef.current) return;
+      const audio = audioRef.current;
+      if (!audio) return;
+      isFirstMount.current = false;
       setAudioError(null);
-      audioRef.current
+      if (!audio.paused || playAttemptRef.current) {
+        setIsPlaying(!audio.paused);
+        setShowTapForMusic(false);
+        return;
+      }
+      playAttemptRef.current = true;
+      audio
         .play()
         .then(() => {
           setIsPlaying(true);
@@ -116,6 +125,9 @@ export default function TurntablePlayer({ autoPlayTrigger }: TurntablePlayerProp
         })
         .catch(() => {
           setShowTapForMusic(true);
+        })
+        .finally(() => {
+          playAttemptRef.current = false;
         });
     };
 
@@ -146,9 +158,14 @@ export default function TurntablePlayer({ autoPlayTrigger }: TurntablePlayerProp
   }, [isPlaying]);
 
   useEffect(() => {
-    if (autoPlayTrigger && isFirstMount.current && audioRef.current) {
+    const audio = audioRef.current;
+    if (autoPlayTrigger && isFirstMount.current && audio) {
       isFirstMount.current = false;
-      audioRef.current
+      if (!audio.paused || playAttemptRef.current) {
+        return;
+      }
+      playAttemptRef.current = true;
+      audio
         .play()
         .then(() => {
           setIsPlaying(true);
@@ -156,6 +173,9 @@ export default function TurntablePlayer({ autoPlayTrigger }: TurntablePlayerProp
         })
         .catch(() => {
           setShowTapForMusic(true);
+        })
+        .finally(() => {
+          playAttemptRef.current = false;
         });
     }
   }, [autoPlayTrigger]);
@@ -199,9 +219,12 @@ export default function TurntablePlayer({ autoPlayTrigger }: TurntablePlayerProp
           if (!audioRef.current) return;
           const cur = audioRef.current.currentTime;
           const dur = audioRef.current.duration || 1;
-          setProgress((cur / dur) * 100);
-          setCurrentTimeFormatted(formatTime(cur));
-          setDurationFormatted(formatTime(dur));
+          const nextPct = (cur / dur) * 100;
+          const nextCur = formatTime(cur);
+          const nextDur = formatTime(dur);
+          setProgress((prev) => (Math.abs(prev - nextPct) >= 0.35 ? nextPct : prev));
+          setCurrentTimeFormatted((prev) => (prev === nextCur ? prev : nextCur));
+          setDurationFormatted((prev) => (prev === nextDur ? prev : nextDur));
         }}
         onEnded={() => {
           setIsPlaying(false);
