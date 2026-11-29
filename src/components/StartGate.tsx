@@ -191,6 +191,12 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
     if (!isOpen) return;
 
     const onKeyDown = (e: KeyboardEvent) => {
+      const targetEl = e.target instanceof Element ? e.target : null;
+      const isFocusedControl = Boolean(targetEl?.closest("button, [role='button']"));
+      if (isFocusedControl && (e.key === "Enter" || e.key === " ")) {
+        return;
+      }
+
       if (prefersReducedMotion) {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
