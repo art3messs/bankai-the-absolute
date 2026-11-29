@@ -5,7 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowLeftRight } from "lucide-react";
 import { COPY } from "@/data/copy";
-import { EASE_EDITORIAL, VIEWPORT_ONCE } from "@/lib/motion";
+import { EASE_EDITORIAL, VIEWPORT_EDITORIAL } from "@/lib/motion";
 import { SectionMasthead } from "@/components/ui/TextReveal";
 import Magnetic from "@/components/ui/Magnetic";
 
@@ -81,12 +81,12 @@ export default function PhotoScrollReveal() {
         subtitle={COPY.photoReveal.instruction}
       />
 
-      {/* Architectural Exhibition Matte Frame with Reactive Luminance */}
+      {/* Architectural Exhibition Matte Frame with Curtain Veil */}
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={VIEWPORT_ONCE}
-        transition={{ duration: 0.7, ease: EASE_EDITORIAL }}
+        initial={{ opacity: 0.25, y: 24, clipPath: "inset(5% 0% 5% 0% round 22px)" }}
+        whileInView={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0% round 22px)" }}
+        viewport={VIEWPORT_EDITORIAL}
+        transition={{ duration: 0.78, ease: EASE_EDITORIAL }}
         className="relative w-full max-w-3xl mt-7 p-2.5 sm:p-3.5 rounded-[22px] editorial-frame"
       >
         <div

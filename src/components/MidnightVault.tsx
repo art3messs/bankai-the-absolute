@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Lock, Unlock, Key, HelpCircle, Video } from "lucide-react";
 import confetti from "canvas-confetti";
 import { COPY } from "@/data/copy";
-import { EASE_EDITORIAL, VIEWPORT_ONCE } from "@/lib/motion";
+import { EASE_EDITORIAL, VIEWPORT_EDITORIAL } from "@/lib/motion";
 import { SectionMasthead } from "@/components/ui/TextReveal";
 import Magnetic from "@/components/ui/Magnetic";
 
@@ -87,10 +87,10 @@ export default function MidnightVault() {
 
       {/* Velvet Locket Keepsake Vault */}
       <motion.div
-        initial={{ opacity: 0, y: 22 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={VIEWPORT_ONCE}
-        transition={{ duration: 0.7, ease: EASE_EDITORIAL }}
+        initial={{ opacity: 0.2, y: 24, scale: 0.975 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={VIEWPORT_EDITORIAL}
+        transition={{ duration: 0.74, ease: EASE_EDITORIAL }}
         className="relative w-full max-w-2xl mt-7 p-5 sm:p-10 rounded-[22px] editorial-frame overflow-hidden"
       >
         {/* Corner Filigree Framing */}
@@ -98,13 +98,19 @@ export default function MidnightVault() {
         <div className="pointer-events-none absolute bottom-2.5 right-2.5 w-4 h-4 sm:w-5 sm:h-5 border-b-2 border-r-2 border-[#9D731F]/70 rounded-br-[10px]" />
 
         <div className="flex flex-col items-center mb-6">
-          <div className="relative w-16 h-16 rounded-full bg-gradient-to-tr from-strawberry/15 via-gold-light/40 to-strawberry/10 border border-gold/45 text-strawberry flex items-center justify-center mb-4 shadow-sm">
+          <motion.div
+            initial={{ scale: 0.86, opacity: 0.5 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            viewport={VIEWPORT_EDITORIAL}
+            transition={{ duration: 0.6, delay: 0.1, ease: EASE_EDITORIAL }}
+            className="relative w-16 h-16 rounded-full bg-gradient-to-tr from-strawberry/15 via-gold-light/40 to-strawberry/10 border border-gold/45 text-strawberry flex items-center justify-center mb-4 shadow-sm"
+          >
             <span
               aria-hidden="true"
               className="pointer-events-none absolute -inset-1.5 rounded-full border border-dashed border-gold/45"
             />
             {isUnlocked ? <Unlock className="w-6 h-6" /> : <Lock className="w-6 h-6" />}
-          </div>
+          </motion.div>
 
           <p className="font-serif text-xl sm:text-2xl text-ink font-normal max-w-md">
             {COPY.vault.question}

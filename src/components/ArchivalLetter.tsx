@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Heart } from "lucide-react";
 import { COPY } from "@/data/copy";
-import { EASE_EDITORIAL, VIEWPORT_ONCE, modalOverlayVariants, modalSurfaceVariants } from "@/lib/motion";
+import { EASE_EDITORIAL, VIEWPORT_EDITORIAL, modalOverlayVariants, modalSurfaceVariants } from "@/lib/motion";
 import { useDialogAccessibility } from "@/lib/useDialogAccessibility";
 import { SectionMasthead } from "@/components/ui/TextReveal";
 import Magnetic from "@/components/ui/Magnetic";
@@ -42,10 +42,10 @@ export default function ArchivalLetter() {
 
       {/* PARIS AIR VELLUM ENVELOPE WITH GOLDEN WAX SEAL */}
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={VIEWPORT_ONCE}
-        transition={{ duration: 0.7, ease: EASE_EDITORIAL }}
+        initial={{ opacity: 0.25, y: 22, clipPath: "inset(4% 0% 6% 0% round 22px)" }}
+        whileInView={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0% round 22px)" }}
+        viewport={VIEWPORT_EDITORIAL}
+        transition={{ duration: 0.78, ease: EASE_EDITORIAL }}
         className="w-full max-w-md mt-7"
         style={{ perspective: 1000 }}
       >
