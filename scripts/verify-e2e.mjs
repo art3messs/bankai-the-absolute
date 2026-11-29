@@ -738,6 +738,151 @@ async function auditNotFound(browser, failures) {
   return { status: res?.status(), ...check };
 }
 
+async function auditRealWheelScrolling(browser, failures) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const page = await ctx.newPage();
+  await page.goto(BASE_URL, { waitUntil: "networkidle" });
+  await page.waitForTimeout(300);
+
+  // 1-2. Verify gate locks both body and documentElement overflow on load
+  const lockedState = await page.evaluate(() => ({
+    bodyOverflow: document.body.style.overflow,
+    htmlOverflow: document.documentElement.style.overflow,
+    hasGate: Boolean(document.querySelector('[role="dialog"][aria-label="Welcome Gate for Harleen\'s Birthday"]')),
+  }));
+  if (!lockedState.hasGate || lockedState.bodyOverflow !== "hidden" || lockedState.htmlOverflow !== "hidden") {
+    failures.push(`[wheel-regression] StartGate did not lock page overflow: ${JSON.stringify(lockedState)}`);
+  }
+
+  // 3-4. Click "Enter Site" and wait for gate removal
+  const enterSiteBtn = page.locator('[role="dialog"] button[aria-label="Enter site"]');
+  await enterSiteBtn.click();
+  await page.locator('[role="dialog"][aria-label="Welcome Gate for Harleen\'s Birthday"]').waitFor({
+    state: "detached",
+    timeout: 5000,
+  });
+  await page.waitForTimeout(150);
+
+  // 5. Verify overflow is completely restored
+  const unlockedState = await page.evaluate(() => ({
+    bodyInlineOverflow: document.body.style.overflow,
+    htmlInlineOverflow: document.documentElement.style.overflow,
+    bodyComputedOverflowY: getComputedStyle(document.body).overflowY,
+    htmlComputedOverflowY: getComputedStyle(document.documentElement).overflowY,
+    initialY: window.scrollY,
+  }));
+  if (
+    unlockedState.bodyInlineOverflow !== "" ||
+    unlockedState.htmlInlineOverflow !== "" ||
+    unlockedState.bodyComputedOverflowY === "hidden" ||
+    unlockedState.htmlComputedOverflowY === "hidden"
+  ) {
+    failures.push(`[wheel-regression] Page overflow stayed locked after StartGate: ${JSON.stringify(unlockedState)}`);
+  }
+
+  // 6-7. Dispatch genuine mouse-wheel interactions over main page
+  await page.mouse.move(640, 400);
+  await page.mouse.wheel(0, 500);
+  await page.waitForTimeout(180);
+  await page.mouse.wheel(0, 500);
+  await page.waitForTimeout(180);
+  const yAfterInitialWheel = await page.evaluate(() => window.scrollY);
+  if (yAfterInitialWheel < 350) {
+    failures.push(`[wheel-regression] Mouse wheel did not scroll page after Enter Site (scrollY=${yAfterInitialWheel})`);
+  }
+
+  // 8-11. Wheel-scroll continuously through Cake, Reveal, Sound, Reasons, into pinned Memory Journey, and out past runway
+  const seenChapters = new Set();
+  let enteredPinnedX = null;
+  let progressedPinnedX = null;
+  let exitedRunway = false;
+
+  for (let step = 0; step < 48; step++) {
+    await page.mouse.wheel(0, 420);
+    await page.waitForTimeout(95);
+
+    const probe = await page.evaluate(() => {
+      const ids = ["cake", "reveal", "sound", "reasons", "memories", "letter"];
+      const vh = window.innerHeight;
+      const visible = [];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top < vh * 0.75 && r.bottom > vh * 0.15) {
+          visible.push(id);
+        }
+      }
+
+      const runway = document.querySelector('[aria-label="Horizontal photographic memory journey"]');
+      const stickyEl = runway?.firstElementChild;
+      const track = stickyEl?.children[1]?.firstElementChild;
+      const runwayRect = runway?.getBoundingClientRect();
+      const stickyTop = stickyEl ? Math.round(stickyEl.getBoundingClientRect().top) : null;
+      const m = track ? new DOMMatrixReadOnly(getComputedStyle(track).transform) : null;
+      const trackX = m ? Math.round(m.m41) : 0;
+
+      return {
+        scrollY: Math.round(window.scrollY),
+        visible,
+        stickyTop,
+        trackX,
+        runwayBottom: runwayRect ? Math.round(runwayRect.bottom) : null,
+      };
+    });
+
+    for (const id of probe.visible) seenChapters.add(id);
+
+    if (probe.stickyTop !== null && probe.stickyTop >= 68 && probe.stickyTop <= 84) {
+      if (enteredPinnedX === null) enteredPinnedX = probe.trackX;
+      progressedPinnedX = probe.trackX;
+    }
+
+    if (probe.runwayBottom !== null && probe.runwayBottom < 120) {
+      exitedRunway = true;
+      break;
+    }
+  }
+
+  for (const ch of ["cake", "reveal", "sound", "reasons", "memories"]) {
+    if (!seenChapters.has(ch)) {
+      failures.push(`[wheel-regression] Mouse wheel never reached chapter '${ch}'`);
+    }
+  }
+  if (enteredPinnedX === null || progressedPinnedX === null || progressedPinnedX >= enteredPinnedX - 150) {
+    failures.push(
+      `[wheel-regression] Pinned HorizontalMemoryJourney did not progress on real mouse wheel (${enteredPinnedX} -> ${progressedPinnedX})`
+    );
+  }
+  if (!exitedRunway) {
+    failures.push("[wheel-regression] Mouse wheel got stuck inside pinned runway and could not exit past it");
+  }
+
+  // Verify modal scroll lock still acquires & restores cleanly after Enter Site
+  await page.locator('header button:has-text("Jump to")').click();
+  await page.waitForTimeout(240);
+  const modalLocked = await page.evaluate(() => document.body.style.overflow === "hidden");
+  await page.keyboard.press("Escape");
+  await page.waitForTimeout(240);
+  const modalRestored = await page.evaluate(
+    () => document.body.style.overflow === "" && document.documentElement.style.overflow === ""
+  );
+  if (!modalLocked || !modalRestored) {
+    failures.push(`[wheel-regression] Modal lock lifecycle failed (${modalLocked}/${modalRestored})`);
+  }
+
+  await ctx.close();
+  return {
+    yAfterInitialWheel,
+    chaptersReached: Array.from(seenChapters),
+    enteredPinnedX,
+    progressedPinnedX,
+    exitedRunway,
+    modalLocked,
+    modalRestored,
+  };
+}
+
 async function auditReducedMotion(browser, failures) {
   const ctx = await browser.newContext({
     viewport: { width: 1280, height: 800 },
@@ -747,8 +892,14 @@ async function auditReducedMotion(browser, failures) {
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
   await page.keyboard.press("Space");
   await page.waitForTimeout(450);
+  await page.mouse.move(640, 400);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(200);
   const res = await page.evaluate(() => ({
     gateDismissed: !document.querySelector('[role="dialog"][aria-label="Welcome Gate for Harleen\'s Birthday"]'),
+    bodyOverflow: document.body.style.overflow,
+    htmlOverflow: document.documentElement.style.overflow,
+    wheelScrollY: Math.round(window.scrollY),
     customCursorActive: document.documentElement.classList.contains("custom-cursor-active"),
     overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     nonPinnedMemoryJourney:
@@ -756,7 +907,15 @@ async function auditReducedMotion(browser, failures) {
       Boolean(document.querySelector('[aria-label="Photographic memory journey"]')),
   }));
   await ctx.close();
-  if (!res.gateDismissed || res.customCursorActive || res.overflowX > 0 || !res.nonPinnedMemoryJourney) {
+  if (
+    !res.gateDismissed ||
+    res.bodyOverflow !== "" ||
+    res.htmlOverflow !== "" ||
+    res.wheelScrollY < 250 ||
+    res.customCursorActive ||
+    res.overflowX > 0 ||
+    !res.nonPinnedMemoryJourney
+  ) {
     failures.push(`[reduced-motion] Check failed: ${JSON.stringify(res)}`);
   }
   return res;
@@ -771,11 +930,12 @@ async function auditReducedMotion(browser, failures) {
     results.push(await auditViewport(browser, vp, failures));
   }
   const notFound = await auditNotFound(browser, failures);
+  const wheelRegression = await auditRealWheelScrolling(browser, failures);
   const reducedMotion = await auditReducedMotion(browser, failures);
 
   await browser.close();
 
-  console.log(JSON.stringify({ results, notFound, reducedMotion, failures }, null, 2));
+  console.log(JSON.stringify({ results, notFound, wheelRegression, reducedMotion, failures }, null, 2));
   if (failures.length > 0) {
     console.error(`\nPlaywright verification failed with ${failures.length} issue(s).`);
     process.exit(1);

@@ -122,14 +122,7 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
   useEffect(() => {
     if (!isOpen) return;
 
-    const originalBodyOverflow = document.body.style.overflow;
-    const originalHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
-
     return () => {
-      document.body.style.overflow = originalBodyOverflow;
-      document.documentElement.style.overflow = originalHtmlOverflow;
       window.scrollTo(0, 0);
     };
   }, [isOpen]);

@@ -35,10 +35,36 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
   );
 }
 
+let activeScrollLockCount = 0;
+let savedBodyOverflow = "";
+let savedHtmlOverflow = "";
+
+function acquireScrollLock() {
+  if (typeof document === "undefined") return;
+  if (activeScrollLockCount === 0) {
+    savedBodyOverflow = document.body.style.overflow;
+    savedHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+  }
+  activeScrollLockCount += 1;
+}
+
+function releaseScrollLock() {
+  if (typeof document === "undefined" || activeScrollLockCount === 0) return;
+  activeScrollLockCount -= 1;
+  if (activeScrollLockCount === 0) {
+    document.body.style.overflow = savedBodyOverflow;
+    document.documentElement.style.overflow = savedHtmlOverflow;
+    savedBodyOverflow = "";
+    savedHtmlOverflow = "";
+  }
+}
+
 /**
  * Unified accessibility lifecycle for fullscreen dialogs and modals:
  * - Captures invoking opener element (or explicit returnFocusRef)
- * - Locks body scroll & optionally clears stray confetti
+ * - Ref-counts and restores both body and documentElement overflow cleanly
  * - Moves focus cleanly inside the dialog on open
  * - Traps Tab / Shift+Tab within visible focusable dialog elements
  * - Closes via Escape & restores focus to opener on close
@@ -85,9 +111,8 @@ export function useDialogAccessibility({
       } catch {}
     }
 
-    const prevOverflow = lockScroll ? document.body.style.overflow : null;
     if (lockScroll) {
-      document.body.style.overflow = "hidden";
+      acquireScrollLock();
     }
 
     const focusTimer = window.setTimeout(() => {
@@ -137,8 +162,8 @@ export function useDialogAccessibility({
 
     return () => {
       window.clearTimeout(focusTimer);
-      if (lockScroll && prevOverflow !== null) {
-        document.body.style.overflow = prevOverflow;
+      if (lockScroll) {
+        releaseScrollLock();
       }
       window.removeEventListener("keydown", handleKeyDown);
 
