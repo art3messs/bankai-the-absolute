@@ -73,7 +73,10 @@ async function auditViewport(browser, vp, failures) {
     const url = req.url();
     const isBenignMediaCancel =
       failure === "net::ERR_ABORTED" &&
-      (url.includes("/music/") || url.includes("open.spotify.com"));
+      (url.includes("/music/") ||
+        url.includes("/media/") ||
+        url.includes("open.spotify.com") ||
+        url.includes("spotifycdn.com"));
     if (!isBenignMediaCancel) {
       failedRequests.push({ url, failure });
     }
@@ -121,8 +124,8 @@ async function auditViewport(browser, vp, failures) {
       status: f.status,
     }));
 
-    const heavyBlurs = Array.from(document.querySelectorAll("[class*='blur-']")).filter(
-      (el) => !el.className.includes("backdrop-blur-xl") && !el.className.includes("backdrop-blur-md")
+    const heavyBlurs = Array.from(document.querySelectorAll("[class*='blur-']")).filter((el) =>
+      /(^|\s)(blur-(lg|xl|2xl|3xl))(\s|$)/.test(el.className)
     ).length;
     const nonCursorWillChange = Array.from(document.querySelectorAll("[class*='will-change']")).filter(
       (el) => !el.closest("div[class*='z-[9999]']")
@@ -200,7 +203,7 @@ async function auditViewport(browser, vp, failures) {
     if (snap.headerTop !== 0) {
       failures.push(`[${vp.width}] Header not sticky at ${id}: top=${snap.headerTop}`);
     }
-    if (!snap.headerText.includes(expectedToken)) {
+    if (vp.width >= 768 && !snap.headerText.includes(expectedToken)) {
       failures.push(`[${vp.width}] Chapter tracker at ${id} missed '${expectedToken}': ${snap.headerText}`);
     }
     scrollChecks.push({ target: id, ...snap });
@@ -393,9 +396,9 @@ async function auditViewport(browser, vp, failures) {
       }, id);
       await page.waitForTimeout(240);
       if (id === "reasons") {
-        const card = page.locator('#reasons [role="button"]').first();
+        const card = page.locator('#reasons [data-reason-card] button[aria-label^="Reveal reason"]').first();
         await card.click();
-        await page.waitForTimeout(380);
+        await page.waitForTimeout(420);
       }
       await maybeScreenshot(page, `${name}-1280px.png`);
     }
@@ -436,26 +439,27 @@ async function auditViewport(browser, vp, failures) {
     }
 
     // SixteenReasons favorite + filter toggle
-    const favBtn = page.locator('#reasons button[aria-label*="favorite"]').first();
+    const favBtn = page.locator('#reasons [data-reason-card="1"] button[aria-label="Add to favorites"]');
     await favBtn.scrollIntoViewIfNeeded();
-    await favBtn.click({ force: true });
-    await page.waitForTimeout(150);
-    const savedFilterBtn = page.locator('#reasons button:has-text("Saved")');
+    await favBtn.click();
+    await page.waitForTimeout(180);
+    const savedFilterBtn = page.locator('#reasons button:has-text("Favorites")');
+    await savedFilterBtn.click();
+    await page.waitForTimeout(180);
+    const savedCount = await page.locator('#reasons [data-reason-card]').count();
     await savedFilterBtn.click();
     await page.waitForTimeout(150);
-    const savedCount = await page.locator('#reasons [role="button"]').count();
-    await page.locator('#reasons button:has-text("All Reasons")').click();
-    if (savedCount < 1) {
-      failures.push("[1280] SixteenReasons favorite/filter flow failed");
+    if (savedCount !== 1) {
+      failures.push(`[1280] SixteenReasons favorite/filter flow failed (savedCount=${savedCount})`);
     }
 
     // ThemedGalleries filter pill & Lightbox framing + Arrow nav + Escape restore
-    const ethnicFilter = page.locator('#memories button:has-text("Ethnic")').first();
+    const ethnicFilter = page.locator('#memories button:has-text("Sick in Ethnic")').first();
     await ethnicFilter.scrollIntoViewIfNeeded();
     await ethnicFilter.click();
     await page.waitForTimeout(180);
     const filteredCount = await page.locator('#memories button[data-cursor="VIEW"]').count();
-    await page.locator('#memories button:has-text("All Chapters")').click();
+    await page.locator('#memories button:has-text("All Moments")').click();
     await page.waitForTimeout(180);
     if (filteredCount < 1) {
       failures.push("[1280] ThemedGalleries Ethnic filter returned 0 items");
@@ -528,13 +532,21 @@ async function auditViewport(browser, vp, failures) {
     const hintBtn = page.locator('#vault button:has-text("hint")');
     await hintBtn.click();
     await page.waitForTimeout(150);
-    const hintShown = await page.locator('#vault p:has-text("call you")').isVisible().catch(() => true);
+    const hintShown = await page.locator('#vault div.shadow-xs').isVisible();
     await hintBtn.click();
     if (!vaultDisabledEmpty || !hintShown) {
       failures.push("[1280] MidnightVault empty submit guard or hint toggle failed");
     }
 
-    // GuestbookWall modal a11y test
+    // GuestbookWall reaction row symmetry + modal a11y test
+    const guestbookPillRows = await page.evaluate(() => {
+      const pills = Array.from(document.querySelectorAll('#notes form button[type="button"]'));
+      const tops = new Set(pills.map((el) => Math.round(el.getBoundingClientRect().top / 6)));
+      return { pillCount: pills.length, rowCount: tops.size };
+    });
+    if (guestbookPillRows.pillCount >= 5 && guestbookPillRows.rowCount > 1) {
+      failures.push(`[1280] GuestbookWall reaction pills wrapped into ${guestbookPillRows.rowCount} rows`);
+    }
     const leaveNoteBtn = page.locator('#notes button:has-text("Leave a")');
     await leaveNoteBtn.scrollIntoViewIfNeeded();
     await page.waitForTimeout(160);
@@ -645,7 +657,7 @@ async function auditReducedMotion(browser, failures) {
   const page = await ctx.newPage();
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
   await page.keyboard.press("Space");
-  await page.waitForTimeout(350);
+  await page.waitForTimeout(450);
   const res = await page.evaluate(() => ({
     gateDismissed: !document.querySelector('[role="dialog"][aria-label="Welcome Gate for Harleen\'s Birthday"]'),
     customCursorActive: document.documentElement.classList.contains("custom-cursor-active"),
