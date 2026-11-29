@@ -182,7 +182,7 @@ export default function GuestbookWall() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={VIEWPORT_ONCE}
         transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
-        className="w-full max-w-3xl mt-7 p-5 sm:p-8 rounded-[22px] editorial-frame text-left"
+        className="w-full max-w-4xl mt-7 p-5 sm:p-8 rounded-[22px] editorial-frame text-left"
       >
         {!reviewSubmitted ? (
           <form onSubmit={handleSubmitReview} className="flex flex-col gap-4">
@@ -196,7 +196,7 @@ export default function GuestbookWall() {
                   type="button"
                   key={opt}
                   onClick={() => setSelectedReaction(opt)}
-                  className={`px-3.5 py-2 min-h-[40px] rounded-full text-xs font-sans transition-all cursor-pointer ${
+                  className={`px-3 py-2 min-h-[40px] rounded-full text-xs font-sans whitespace-nowrap transition-all cursor-pointer ${
                     selectedReaction === opt
                       ? "bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper font-semibold shadow-sm border border-gold-light/35"
                       : "bg-paper text-ink/85 border border-gold/30 hover:border-strawberry/50"
