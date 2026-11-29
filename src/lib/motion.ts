@@ -31,9 +31,29 @@ export const VIEWPORT_ONCE = {
   amount: 0.14,
 } as const;
 
+export const VIEWPORT_EDITORIAL = {
+  once: true,
+  amount: "some" as const,
+} as const;
+
 export const TRANSITION_EDITORIAL: Transition = {
   duration: 0.68,
   ease: EASE_EDITORIAL,
+};
+
+export const curtainRevealVariants: Variants = {
+  hidden: {
+    opacity: 0.35,
+    clipPath: "inset(8% 0% 8% 0% round 16px)",
+  },
+  visible: {
+    opacity: 1,
+    clipPath: "inset(0% 0% 0% 0% round 16px)",
+    transition: {
+      duration: 0.85,
+      ease: EASE_EDITORIAL,
+    },
+  },
 };
 
 export const sectionRevealVariants: Variants = {

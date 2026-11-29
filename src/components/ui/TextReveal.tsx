@@ -127,7 +127,11 @@ export function SectionMasthead({
         isLeft ? "items-start text-left" : "items-center text-center"
       } ${className}`}
     >
-      <div
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: "some" }}
+        transition={{ duration: 0.5, ease: EASE_EDITORIAL }}
         className={`flex items-center gap-3 text-[11px] font-sans uppercase tracking-[0.26em] text-mauve font-semibold mb-3 ${
           isLeft ? "" : "justify-center"
         }`}
@@ -135,11 +139,18 @@ export function SectionMasthead({
         <span className="font-mono text-strawberry">{index}</span>
         {eyebrow && (
           <>
-            <span className="w-6 h-[1px] bg-gold/55" aria-hidden="true" />
+            <motion.span
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true, amount: "some" }}
+              transition={{ duration: 0.6, delay: 0.08, ease: EASE_EDITORIAL }}
+              className="w-6 h-[1px] bg-gold/55 origin-left"
+              aria-hidden="true"
+            />
             <span>{eyebrow}</span>
           </>
         )}
-      </div>
+      </motion.div>
 
       <TextReveal
         text={heading}
