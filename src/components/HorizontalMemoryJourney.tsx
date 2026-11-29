@@ -27,30 +27,114 @@ const CATEGORY_LABELS: Record<MediaItem["category"], string> = {
   "aesthick nails": "Aesthick Nails",
 };
 
-interface HorizontalMemoryJourneyProps {
+interface JourneyCardProps {
+  item: MediaItem;
+  idx: number;
+  total: number;
+  playlist: MediaItem[];
+  isDesktopTrack: boolean;
   onSelectFrame: (item: MediaItem, playlist: MediaItem[]) => void;
 }
 
-export default function HorizontalMemoryJourney({
+function JourneyFrameCard({
+  item,
+  idx,
+  total,
+  playlist,
+  isDesktopTrack,
   onSelectFrame,
-}: HorizontalMemoryJourneyProps) {
-  const enablePinnedDesktop = useDesktopScrollEffects();
+}: JourneyCardProps) {
+  const captionData = CAPTIONS[item.id];
+  const captionText =
+    captionData?.line && !captionData.line.startsWith("TODO:")
+      ? captionData.line
+      : item.caption;
+  const previewSrc = item.poster || item.src;
+  const objectPos = item.objectPosition || "50% 35%";
+  const isLandscape = item.aspectRatio === "landscape";
+
+  const widthClass = isDesktopTrack
+    ? isLandscape
+      ? "w-[340px] lg:w-[400px]"
+      : "w-[228px] lg:w-[258px]"
+    : "w-[74vw] max-w-[265px] shrink-0 snap-start";
+
+  const aspectClass = isDesktopTrack
+    ? isLandscape
+      ? "aspect-[16/10]"
+      : "aspect-[3/4]"
+    : "aspect-[4/5]";
+
+  const staggerOffset =
+    isDesktopTrack && idx % 2 === 1 ? "md:translate-y-2.5" : isDesktopTrack ? "md:-translate-y-2" : "";
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelectFrame(item, playlist)}
+      data-cursor="VIEW"
+      data-cursor-image={previewSrc}
+      data-cursor-aspect={item.aspectRatio || "portrait"}
+      data-cursor-pos={objectPos}
+      className={`group shrink-0 text-left rounded-[18px] bg-[#FFFDFD]/95 border border-gold-light/35 p-2.5 sm:p-3 shadow-[0_20px_48px_rgba(8,2,10,0.42)] hover:border-gold-light/80 transition-transform duration-300 hover:-translate-y-1.5 cursor-pointer outline-hidden focus-visible:ring-2 focus-visible:ring-gold-light flex flex-col justify-between ${widthClass} ${staggerOffset}`}
+    >
+      <div className={`relative w-full ${aspectClass} rounded-[12px] overflow-hidden bg-mauve/15 border border-gold/25`}>
+        <Image
+          src={previewSrc}
+          alt={item.title}
+          fill
+          sizes={
+            isDesktopTrack
+              ? isLandscape
+                ? "420px"
+                : "270px"
+              : "(max-width: 768px) 76vw, 280px"
+          }
+          style={{ objectPosition: objectPos }}
+          className="object-cover group-hover:scale-[1.045] transition-transform duration-700 ease-out"
+          loading="eager"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/35 via-transparent to-transparent opacity-60 group-hover:opacity-25 transition-opacity duration-300" />
+        <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-ink/75 text-gold-light font-mono text-[9px] tracking-[0.18em]">
+          {String(idx + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+        </span>
+      </div>
+
+      <div className="pt-2.5 px-1 flex flex-col gap-0.5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-strawberry">
+            {CATEGORY_LABELS[item.category]}
+          </span>
+          <span className="font-mono text-[10px] text-mauve group-hover:text-strawberry transition-colors" aria-hidden="true">
+            ↗
+          </span>
+        </div>
+        <h3 className="font-serif text-base sm:text-lg text-ink leading-snug line-clamp-1">
+          {item.title}
+        </h3>
+        <p className="font-hand text-[18px] text-ink/80 leading-[1.15] line-clamp-2">
+          {captionText}
+        </p>
+      </div>
+    </button>
+  );
+}
+
+interface RunwayViewProps {
+  journeyItems: MediaItem[];
+  onSelectFrame: (item: MediaItem, playlist: MediaItem[]) => void;
+}
+
+/**
+ * Isolated component so `useScroll({ target: runwayRef })` binds only after desktop hydration mounts `runwayRef`.
+ */
+function DesktopPinnedRunway({ journeyItems, onSelectFrame }: RunwayViewProps) {
   const runwayRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [maxShift, setMaxShift] = useState(0);
 
-  const journeyItems = useMemo(
-    () =>
-      JOURNEY_IDS.map((id) => MEDIA_CATALOG.find((item) => item.id === id)).filter(
-        (item): item is MediaItem => Boolean(item)
-      ),
-    []
-  );
-
-  // Measure horizontal track overflow dynamically so first & last frames align cleanly at any width
   useEffect(() => {
-    if (!enablePinnedDesktop) return;
     const viewportEl = viewportRef.current;
     const trackEl = trackRef.current;
     if (!viewportEl || !trackEl) return;
@@ -69,7 +153,7 @@ export default function HorizontalMemoryJourney({
       ro.disconnect();
       window.removeEventListener("resize", measure);
     };
-  }, [enablePinnedDesktop]);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: runwayRef,
@@ -79,152 +163,100 @@ export default function HorizontalMemoryJourney({
   const trackX = useTransform(scrollYProgress, [0.06, 0.94], [0, -maxShift]);
   const progressScaleX = useTransform(scrollYProgress, [0, 1], [0.08, 1]);
 
-  const renderCard = (item: MediaItem, idx: number, isDesktopTrack: boolean) => {
-    const captionData = CAPTIONS[item.id];
-    const captionText =
-      captionData?.line && !captionData.line.startsWith("TODO:")
-        ? captionData.line
-        : item.caption;
-    const previewSrc = item.poster || item.src;
-    const objectPos = item.objectPosition || "50% 35%";
-    const isLandscape = item.aspectRatio === "landscape";
-
-    const widthClass = isDesktopTrack
-      ? isLandscape
-        ? "w-[360px] lg:w-[430px]"
-        : "w-[255px] lg:w-[290px]"
-      : "w-[74vw] max-w-[265px] shrink-0 snap-start";
-
-    const aspectClass = isDesktopTrack
-      ? isLandscape
-        ? "aspect-[16/10]"
-        : "aspect-[3/4]"
-      : "aspect-[4/5]";
-
-    const staggerOffset =
-      isDesktopTrack && idx % 2 === 1 ? "md:translate-y-3" : isDesktopTrack ? "md:-translate-y-2" : "";
-
-    return (
-      <button
-        key={item.id}
-        type="button"
-        onClick={() => onSelectFrame(item, journeyItems)}
-        data-cursor="VIEW"
-        data-cursor-image={previewSrc}
-        data-cursor-aspect={item.aspectRatio || "portrait"}
-        data-cursor-pos={objectPos}
-        className={`group shrink-0 text-left rounded-[18px] bg-[#FFFDFD]/95 border border-gold-light/35 p-2.5 sm:p-3 shadow-[0_20px_48px_rgba(8,2,10,0.42)] hover:border-gold-light/80 transition-transform duration-300 hover:-translate-y-1.5 cursor-pointer outline-hidden focus-visible:ring-2 focus-visible:ring-gold-light flex flex-col justify-between ${widthClass} ${staggerOffset}`}
-      >
-        <div className={`relative w-full ${aspectClass} rounded-[12px] overflow-hidden bg-mauve/15 border border-gold/25`}>
-          <Image
-            src={previewSrc}
-            alt={item.title}
-            fill
-            sizes={
-              isDesktopTrack
-                ? isLandscape
-                  ? "440px"
-                  : "300px"
-                : "(max-width: 768px) 76vw, 280px"
-            }
-            style={{ objectPosition: objectPos }}
-            className="object-cover group-hover:scale-[1.045] transition-transform duration-700 ease-out"
-            loading="lazy"
-          />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/35 via-transparent to-transparent opacity-60 group-hover:opacity-25 transition-opacity duration-300" />
-          <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-ink/75 text-gold-light font-mono text-[9px] tracking-[0.18em]">
-            {String(idx + 1).padStart(2, "0")} / {String(journeyItems.length).padStart(2, "0")}
-          </span>
-        </div>
-
-        <div className="pt-2.5 px-1 flex flex-col gap-0.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-strawberry">
-              {CATEGORY_LABELS[item.category]}
-            </span>
-            <span className="font-mono text-[10px] text-mauve group-hover:text-strawberry transition-colors" aria-hidden="true">
-              ↗
-            </span>
-          </div>
-          <h3 className="font-serif text-base sm:text-lg text-ink leading-snug line-clamp-1">
-            {item.title}
-          </h3>
-          <p className="font-hand text-[19px] text-ink/80 leading-[1.15] line-clamp-1">
-            {captionText}
-          </p>
-        </div>
-      </button>
-    );
-  };
-
-  if (enablePinnedDesktop) {
-    return (
+  return (
+    <div
+      ref={runwayRef}
+      aria-label="Horizontal photographic memory journey"
+      className="relative w-full h-[225vh] mb-10 sm:mb-14"
+    >
       <div
-        ref={runwayRef}
-        aria-label="Horizontal photographic memory journey"
-        className="relative w-full h-[225vh] mb-10 sm:mb-14"
+        data-cursor-theme="dark"
+        className="sticky top-[72px] h-[calc(100vh-88px)] min-h-[500px] max-h-[680px] w-full rounded-[24px] border border-gold/35 shadow-[0_30px_76px_rgba(32,6,30,0.28)] overflow-hidden flex flex-col justify-between py-5 sm:py-6"
+        style={{
+          background:
+            "radial-gradient(circle at 20% 18%, rgba(212,40,90,0.16) 0%, transparent 48%), linear-gradient(155deg, #2D0928 0%, #20061E 55%, #160314 100%)",
+        }}
       >
-        <div
-          data-cursor-theme="dark"
-          className="sticky top-[72px] h-[calc(100vh-88px)] min-h-[500px] max-h-[680px] w-full rounded-[24px] border border-gold/35 shadow-[0_30px_76px_rgba(32,6,30,0.28)] overflow-hidden flex flex-col justify-between py-5 sm:py-6"
-          style={{
-            background:
-              "radial-gradient(circle at 20% 18%, rgba(212,40,90,0.16) 0%, transparent 48%), linear-gradient(155deg, #2D0928 0%, #20061E 55%, #160314 100%)",
-          }}
-        >
-          {/* Runway Header & Scroll-Linked Hairline Indicator */}
-          <div className="px-6 sm:px-8 flex items-end justify-between gap-4 border-b border-gold-light/18 pb-4">
-            <div className="text-left">
-              <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.24em] text-gold-light/85 mb-1">
-                <Compass className="w-3 h-3 text-gold-light" />
-                <span>05.0 • Photographic Runway</span>
-              </div>
-              <h3 className="font-serif text-2xl sm:text-3xl text-paper font-normal leading-tight">
-                A Journey Through Time
-              </h3>
+        <div className="px-6 sm:px-8 flex items-end justify-between gap-4 border-b border-gold-light/18 pb-4">
+          <div className="text-left">
+            <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-[0.24em] text-gold-light/85 mb-1">
+              <Compass className="w-3 h-3 text-gold-light" />
+              <span>05.0 • Photographic Runway</span>
             </div>
+            <h3 className="font-serif text-2xl sm:text-3xl text-paper font-normal leading-tight">
+              A Journey Through Time
+            </h3>
+          </div>
 
-            <div className="flex flex-col items-end gap-2 shrink-0">
-              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-box-pink/85 flex items-center gap-1.5">
-                <span>Scroll to glide</span>
-                <ArrowRight className="w-3 h-3" />
-              </span>
-              <div className="w-36 sm:w-48 h-[2px] rounded-full bg-gold-light/18 overflow-hidden">
-                <motion.div
-                  style={{ scaleX: progressScaleX }}
-                  className="h-full origin-left bg-gradient-to-r from-box-pink via-gold-light to-gold"
-                />
-              </div>
+          <div className="flex flex-col items-end gap-2 shrink-0">
+            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-box-pink/85 flex items-center gap-1.5">
+              <span>Scroll to glide</span>
+              <ArrowRight className="w-3 h-3" />
+            </span>
+            <div className="w-36 sm:w-48 h-[2px] rounded-full bg-gold-light/18 overflow-hidden">
+              <motion.div
+                style={{ scaleX: progressScaleX }}
+                className="h-full origin-left bg-gradient-to-r from-box-pink via-gold-light to-gold"
+              />
             </div>
           </div>
+        </div>
 
-          {/* Horizontal Pinned Photography Track */}
-          <div ref={viewportRef} className="relative flex-1 w-full overflow-hidden flex items-center py-3">
-            <motion.div
-              ref={trackRef}
-              style={{ x: trackX }}
-              className="flex items-center gap-6 lg:gap-8 px-6 sm:px-10"
-            >
-              {journeyItems.map((item, idx) => renderCard(item, idx, true))}
-            </motion.div>
-          </div>
+        <div ref={viewportRef} className="relative flex-1 w-full overflow-hidden flex items-center py-3">
+          <motion.div
+            ref={trackRef}
+            style={{ x: trackX }}
+            className="flex items-center gap-6 lg:gap-8 px-6 sm:px-10"
+          >
+            {journeyItems.map((item, idx) => (
+              <JourneyFrameCard
+                key={item.id}
+                item={item}
+                idx={idx}
+                total={journeyItems.length}
+                playlist={journeyItems}
+                isDesktopTrack
+                onSelectFrame={onSelectFrame}
+              />
+            ))}
+          </motion.div>
+        </div>
 
-          {/* Runway Footer Ledger */}
-          <div className="px-6 sm:px-8 pt-3 border-t border-gold-light/15 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-gold-light/70">
-            <span>{journeyItems.length} Selected Keepsake Stills</span>
-            <span>Select any frame to open fullscreen</span>
-          </div>
+        <div className="px-6 sm:px-8 pt-3 border-t border-gold-light/15 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-gold-light/70">
+          <span>{journeyItems.length} Selected Keepsake Stills</span>
+          <span>Select any frame to open fullscreen</span>
         </div>
       </div>
-    );
+    </div>
+  );
+}
+
+interface HorizontalMemoryJourneyProps {
+  onSelectFrame: (item: MediaItem, playlist: MediaItem[]) => void;
+}
+
+export default function HorizontalMemoryJourney({
+  onSelectFrame,
+}: HorizontalMemoryJourneyProps) {
+  const enablePinnedDesktop = useDesktopScrollEffects();
+
+  const journeyItems = useMemo(
+    () =>
+      JOURNEY_IDS.map((id) => MEDIA_CATALOG.find((item) => item.id === id)).filter(
+        (item): item is MediaItem => Boolean(item)
+      ),
+    []
+  );
+
+  if (enablePinnedDesktop) {
+    return <DesktopPinnedRunway journeyItems={journeyItems} onSelectFrame={onSelectFrame} />;
   }
 
-  // Mobile (< 768px) & Reduced Motion: native horizontal touch scroll-snap without vertical pin
   return (
     <motion.div
       data-cursor-theme="dark"
       aria-label="Photographic memory journey"
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0.25, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={VIEWPORT_EDITORIAL}
       transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
@@ -251,7 +283,17 @@ export default function HorizontalMemoryJourney({
       </div>
 
       <div className="flex overflow-x-auto snap-x snap-mandatory gap-3.5 px-4 pb-2 scroll-px-4 w-full">
-        {journeyItems.map((item, idx) => renderCard(item, idx, false))}
+        {journeyItems.map((item, idx) => (
+          <JourneyFrameCard
+            key={item.id}
+            item={item}
+            idx={idx}
+            total={journeyItems.length}
+            playlist={journeyItems}
+            isDesktopTrack={false}
+            onSelectFrame={onSelectFrame}
+          />
+        ))}
       </div>
 
       <div className="px-4 sm:px-6 pt-3 mt-2 border-t border-gold-light/15 flex items-center justify-between text-[9px] font-mono uppercase tracking-[0.18em] text-gold-light/70">
