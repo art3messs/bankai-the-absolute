@@ -1,179 +1,84 @@
 "use client";
 
-import React, { useEffect, useState, useSyncExternalStore } from "react";
-import confetti from "canvas-confetti";
+import React, { useSyncExternalStore } from "react";
 
-interface Star {
+interface AmbientStar {
   id: number;
   x: number;
   y: number;
   size: number;
-  duration: number;
-  delay: number;
   opacity: number;
-}
-
-interface Petal {
-  id: number;
-  left: number;
-  size: number;
   duration: number;
   delay: number;
-  symbol: string;
 }
 
-function pseudoRand(seed: number) {
-  const x = Math.sin(seed) * 10000;
-  return x - Math.floor(x);
-}
-
-const STARS: Star[] = Array.from({ length: 32 }, (_, i) => ({
-  id: i,
-  x: pseudoRand(i * 1.31 + 2.7) * 98 + 1,
-  y: pseudoRand(i * 2.73 + 5.1) * 98 + 1,
-  size: pseudoRand(i * 3.17 + 1.2) * 2.2 + 1.4,
-  duration: pseudoRand(i * 4.39 + 3.4) * 3 + 2.6,
-  delay: pseudoRand(i * 5.91 + 0.8) * 2.5,
-  opacity: pseudoRand(i * 7.13 + 6.2) * 0.45 + 0.25,
-}));
-
-const PETAL_SYMBOLS = ["🌸", "✨", "🤍", "🌹"];
-const PETALS: Petal[] = Array.from({ length: 14 }, (_, i) => ({
-  id: i,
-  left: pseudoRand(i * 2.45 + 1.7) * 94 + 2,
-  size: 13 + (i % 3) * 3,
-  duration: 13 + ((i * 1.9) % 8),
-  delay: (i * 1.2) % 9,
-  symbol: PETAL_SYMBOLS[i % PETAL_SYMBOLS.length],
-}));
+const AMBIENT_STARS: AmbientStar[] = [
+  { id: 0, x: 9, y: 12, size: 2.5, opacity: 0.45, duration: 4.8, delay: 0 },
+  { id: 1, x: 88, y: 15, size: 2.5, opacity: 0.5, duration: 5.4, delay: 0.8 },
+  { id: 2, x: 22, y: 34, size: 2, opacity: 0.35, duration: 6.1, delay: 1.5 },
+  { id: 3, x: 76, y: 41, size: 3, opacity: 0.48, duration: 5.0, delay: 0.4 },
+  { id: 4, x: 12, y: 58, size: 2.5, opacity: 0.4, duration: 5.7, delay: 2.1 },
+  { id: 5, x: 91, y: 63, size: 2, opacity: 0.42, duration: 6.4, delay: 1.1 },
+  { id: 6, x: 31, y: 79, size: 2.5, opacity: 0.44, duration: 5.2, delay: 1.9 },
+  { id: 7, x: 82, y: 86, size: 2.5, opacity: 0.46, duration: 4.9, delay: 0.6 },
+  { id: 8, x: 52, y: 24, size: 2, opacity: 0.36, duration: 6.0, delay: 2.6 },
+  { id: 9, x: 44, y: 92, size: 2.5, opacity: 0.4, duration: 5.5, delay: 1.3 },
+];
 
 const emptySubscribe = () => () => {};
 
+/**
+ * Restrained Atmospheric Studio Canvas
+ * Soft warm rose & champagne ambient lighting with minimal low-CPU gold constellations.
+ * Zero emoji particles or noisy click-confetti loops.
+ */
 export default function SparklesBackground() {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncTimer = setTimeout(() => setReducedMotion(mq.matches), 0);
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-    mq.addEventListener("change", onChange);
-
-    let lastClickTime = 0;
-    const handleGlobalClick = (e: MouseEvent) => {
-      if (mq.matches) return;
-      const now = Date.now();
-      if (now - lastClickTime < 350) return;
-      lastClickTime = now;
-
-      const target = e.target as HTMLElement;
-      if (
-        target.closest("button") ||
-        target.closest("input") ||
-        target.closest("textarea") ||
-        target.closest("a") ||
-        target.closest("[role='button']")
-      ) {
-        return;
-      }
-
-      confetti({
-        particleCount: 18,
-        spread: 68,
-        origin: {
-          x: e.clientX / window.innerWidth,
-          y: e.clientY / window.innerHeight,
-        },
-        colors: ["#D4285A", "#F4B9C9", "#C89B3C", "#F6E5B6", "#FFF9FA"],
-        ticks: 180,
-        gravity: 0.72,
-        scalar: 0.88,
-        shapes: ["circle"],
-      });
-    };
-
-    window.addEventListener("click", handleGlobalClick);
-    return () => {
-      clearTimeout(syncTimer);
-      mq.removeEventListener("change", onChange);
-      window.removeEventListener("click", handleGlobalClick);
-    };
-  }, []);
 
   if (!mounted) return null;
 
   return (
-    <div className="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
-      {/* Velvet Rose & Champagne Atmospheric Glows */}
-      <div className="absolute -top-28 -left-28 w-[34rem] h-[34rem] bg-[#FFDEE8]/55 rounded-full blur-[100px] animate-dreamy" />
+    <div
+      aria-hidden="true"
+      className="fixed inset-0 pointer-events-none -z-10 overflow-hidden"
+    >
+      {/* Subtle Silk Rose & Warm Ivory Ambient Washes (radial gradients — zero GPU blur filters) */}
       <div
-        className="absolute top-1/4 -right-24 w-[32rem] h-[32rem] bg-[#FDE4C8]/45 rounded-full blur-[110px] animate-dreamy"
-        style={{ animationDelay: "2.5s" }}
+        className="absolute -top-36 -left-32 w-[38rem] h-[38rem] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(255,226,236,0.52) 0%, rgba(255,226,236,0.14) 48%, transparent 72%)",
+        }}
       />
       <div
-        className="absolute bottom-1/4 left-1/4 w-[36rem] h-[36rem] bg-[#F4B9C9]/45 rounded-full blur-[120px] animate-dreamy"
-        style={{ animationDelay: "4.5s" }}
+        className="absolute top-1/3 -right-28 w-[34rem] h-[34rem] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(253,232,207,0.42) 0%, rgba(253,232,207,0.12) 48%, transparent 72%)",
+        }}
+      />
+      <div
+        className="absolute bottom-0 left-1/4 w-[36rem] h-[36rem] rounded-full"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(244,185,201,0.42) 0%, rgba(244,185,201,0.1) 50%, transparent 72%)",
+        }}
       />
 
-      {/* Champagne Gold Dust Stars */}
-      {!reducedMotion &&
-        STARS.map((star) => (
-          <div
-            key={star.id}
-            className="absolute rounded-full bg-gradient-to-r from-[#C89B3C] to-[#F6E5B6] shadow-[0_0_8px_rgba(200,155,60,0.65)]"
-            style={{
-              left: `${star.x}%`,
-              top: `${star.y}%`,
-              width: `${star.size}px`,
-              height: `${star.size}px`,
-              opacity: star.opacity,
-              animation: `twinkle ${star.duration}s ease-in-out infinite`,
-              animationDelay: `${star.delay}s`,
-            }}
-          />
-        ))}
-
-      {/* Delicate Falling Petals & Stardust */}
-      {!reducedMotion &&
-        PETALS.map((petal) => (
-          <div
-            key={petal.id}
-            className="absolute select-none pointer-events-none text-strawberry/30"
-            style={{
-              left: `${petal.left}%`,
-              fontSize: `${petal.size}px`,
-              top: "-40px",
-              animation: `fallAndSway ${petal.duration}s cubic-bezier(0.4, 0, 0.2, 1) infinite`,
-              animationDelay: `${petal.delay}s`,
-            }}
-          >
-            {petal.symbol}
-          </div>
-        ))}
-
-      <style jsx global>{`
-        @keyframes fallAndSway {
-          0% {
-            transform: translateY(-20px) translateX(0) rotate(0deg);
-            opacity: 0;
-          }
-          12% {
-            opacity: 0.55;
-          }
-          50% {
-            transform: translateY(50vh) translateX(26px) rotate(180deg);
-            opacity: 0.6;
-          }
-          88% {
-            opacity: 0.45;
-          }
-          100% {
-            transform: translateY(105vh) translateX(-22px) rotate(360deg);
-            opacity: 0;
-          }
-        }
-      `}</style>
+      {/* Quiet Static Champagne Gold Dust Constellations */}
+      {AMBIENT_STARS.map((star) => (
+        <span
+          key={star.id}
+          className="ambient-star absolute rounded-full bg-gold-light"
+          style={{
+            left: `${star.x}%`,
+            top: `${star.y}%`,
+            width: `${star.size}px`,
+            height: `${star.size}px`,
+            opacity: star.opacity,
+          }}
+        />
+      ))}
     </div>
   );
 }

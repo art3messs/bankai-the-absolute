@@ -1,24 +1,18 @@
 @import "tailwindcss";
 
-@theme {
-  --color-box-pink: #F4B9C9;
-  --color-paper: #FFF9FA;
-  --color-ink: #2B1524;
-  --color-strawberry: #D4285A;
-  --color-mauve: #8A5A6E;
-  --color-gold: #C89B3C;
-  --color-gold-light: #F6E5B6;
-  --color-plum: #3E073A;
+@theme inline {
+  --color-box-pink: #E9D6D7;
+  --color-paper: #FBF7F1;
+  --color-ink: #261B22;
+  --color-strawberry: #A93650;
+  --color-mauve: #785E69;
+  --color-gold: #B18A4D;
+  --color-gold-light: #E8D7B2;
+  --color-plum: #321C2E;
 
   --font-serif: var(--font-young-serif), Georgia, serif;
   --font-sans: var(--font-figtree), system-ui, sans-serif;
   --font-hand: var(--font-reenie-beanie), cursive;
-}
-
-:root {
-  --font-young-serif: var(--font-young-serif), Georgia, serif;
-  --font-figtree: var(--font-figtree), system-ui, sans-serif;
-  --font-reenie-beanie: var(--font-reenie-beanie), cursive;
 }
 
 .font-serif {
@@ -33,34 +27,25 @@
   font-family: var(--font-reenie-beanie), cursive;
 }
 
-/* Backward compatibility aliases */
-.font-forum {
-  font-family: var(--font-young-serif), Georgia, serif;
-}
-
-.font-signature {
-  font-family: var(--font-reenie-beanie), cursive;
-}
-
-.font-raleway {
-  font-family: var(--font-figtree), system-ui, sans-serif;
+html {
+  scroll-padding-top: 5.25rem;
 }
 
 /* Layered velvet rose & warm champagne studio backdrop */
 body {
-  background-color: #F4B9C9;
+  background-color: #E9D6D7;
   background-image:
-    radial-gradient(ellipse 90% 55% at 15% 0%, rgba(255, 232, 239, 0.85) 0%, transparent 60%),
-    radial-gradient(ellipse 80% 50% at 90% 18%, rgba(254, 226, 200, 0.55) 0%, transparent 60%),
-    radial-gradient(ellipse 85% 65% at 50% 60%, rgba(244, 185, 201, 0.9) 0%, transparent 75%),
-    radial-gradient(ellipse 75% 55% at 15% 95%, rgba(253, 217, 230, 0.8) 0%, transparent 65%);
+    radial-gradient(ellipse 72% 42% at 8% 0%, rgba(255, 250, 244, 0.96) 0%, transparent 66%),
+    radial-gradient(ellipse 58% 44% at 100% 12%, rgba(201, 155, 133, 0.19) 0%, transparent 68%),
+    radial-gradient(ellipse 78% 58% at 50% 52%, rgba(238, 222, 215, 0.88) 0%, transparent 78%),
+    radial-gradient(ellipse 64% 42% at 0% 100%, rgba(179, 126, 137, 0.16) 0%, transparent 68%);
   background-attachment: fixed;
-  color: #2B1524;
+  color: #261B22;
   font-family: var(--font-figtree), system-ui, sans-serif;
   min-height: 100vh;
 }
 
-/* Hide default desktop cursor only when custom fairy-dust cursor is active */
+/* Hide default desktop cursor only when custom pointer-tracking cursor is active */
 @media (hover: hover) and (pointer: fine) {
   html.custom-cursor-active body,
   html.custom-cursor-active a,
@@ -69,10 +54,59 @@ body {
     cursor: none !important;
   }
 
-  input,
-  textarea {
+  html.custom-cursor-active input,
+  html.custom-cursor-active textarea,
+  html.custom-cursor-active select,
+  html.custom-cursor-active [contenteditable="true"] {
     cursor: text !important;
   }
+
+  html.custom-cursor-active video[controls] {
+    cursor: auto !important;
+  }
+
+  html.custom-cursor-active button:disabled,
+  html.custom-cursor-active [aria-disabled="true"] {
+    cursor: not-allowed !important;
+  }
+}
+
+/* Editorial hairline & exhibition frame accents */
+.hairline-gold {
+  border-color: rgba(200, 155, 60, 0.34);
+}
+
+.editorial-frame {
+  background: linear-gradient(145deg, rgba(255, 252, 247, 0.98) 0%, rgba(246, 237, 230, 0.96) 100%);
+  color: #261B22;
+  border: 1px solid rgba(177, 138, 77, 0.34);
+  box-shadow:
+    0 28px 70px rgba(38, 27, 34, 0.11),
+    0 2px 8px rgba(38, 27, 34, 0.045),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.editorial-link {
+  position: relative;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
 }
 
 /* Accessible focus rings in strawberry */
@@ -86,17 +120,15 @@ textarea:focus-visible,
 }
 
 /* Elevated Silk Vellum Card Surface */
-.paper-card,
-.girly-card,
-.editorial-card {
-  background: linear-gradient(155deg, rgba(255, 252, 253, 0.97) 0%, rgba(255, 245, 248, 0.94) 100%);
-  color: #2B1524;
-  border-radius: 24px;
-  border: 1px solid rgba(200, 155, 60, 0.25);
+.paper-card {
+  background: linear-gradient(145deg, rgba(255, 252, 247, 0.98) 0%, rgba(246, 237, 230, 0.96) 100%);
+  color: #261B22;
+  border-radius: 18px;
+  border: 1px solid rgba(177, 138, 77, 0.28);
   box-shadow:
-    0 20px 50px rgba(43, 21, 36, 0.08),
-    0 2px 10px rgba(212, 40, 90, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    0 22px 54px rgba(38, 27, 34, 0.09),
+    0 2px 8px rgba(169, 54, 80, 0.035),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
 }
 
 /* Champagne gold & rose metallic sheen text */
@@ -126,26 +158,6 @@ textarea:focus-visible,
   -webkit-backface-visibility: hidden;
 }
 
-@keyframes twinkle {
-  0%, 100% {
-    opacity: 0.2;
-    transform: scale(0.8);
-  }
-  50% {
-    opacity: 0.95;
-    transform: scale(1.25);
-  }
-}
-
-@keyframes dreamyFloat {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(18px, -14px, 0) scale(1.06);
-  }
-}
-
 @keyframes eqPulse {
   0%, 100% {
     transform: scaleY(0.32);
@@ -155,16 +167,15 @@ textarea:focus-visible,
   }
 }
 
-.animate-dreamy {
-  animation: dreamyFloat 11s ease-in-out infinite;
-}
-
 .animate-vinyl {
   animation: spin 4.2s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-dreamy,
+  html {
+    scroll-behavior: auto !important;
+  }
+  .ambient-star,
   .animate-vinyl,
   .animate-spin,
   .animate-pulse {
@@ -179,4 +190,59 @@ textarea:focus-visible,
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+
+/* --- CINEMATIC KEEPSAKE ART DIRECTION --- */
+/* A quieter, warmer palette lets the photographs carry the emotion. */
+::selection {
+  background: rgba(169, 54, 80, 0.18);
+  color: #261B22;
+}
+
+html {
+  scrollbar-color: rgba(120, 94, 105, 0.55) #F4ECE7;
+}
+
+body {
+  background-size: auto, auto, auto, auto;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  isolation: isolate;
+}
+
+.editorial-frame,
+.paper-card {
+  backdrop-filter: saturate(0.88);
+}
+
+.text-foil {
+  background-image: linear-gradient(112deg, #7D293F 0%, #B14C5F 38%, #B18A4D 72%, #713044 100%);
+}
+
+.editorial-rule {
+  background: linear-gradient(90deg, transparent 0%, rgba(177, 138, 77, 0.48) 50%, transparent 100%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .editorial-frame,
+  .paper-card {
+    transition: box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1), border-color 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .editorial-frame:hover,
+  .paper-card:hover {
+    border-color: rgba(177, 138, 77, 0.48);
+    box-shadow: 0 34px 82px rgba(38, 27, 34, 0.13), 0 4px 14px rgba(169, 54, 80, 0.045);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editorial-frame,
+  .paper-card {
+    transition: none !important;
+  }
 }

@@ -7,6 +7,7 @@ export interface MediaItem {
   caption: string;
   poster?: string | null;
   aspectRatio?: "portrait" | "landscape" | "square";
+  objectPosition?: string;
 }
 
 export const MEDIA_CATALOG: MediaItem[] = [
@@ -28,6 +29,7 @@ export const MEDIA_CATALOG: MediaItem[] = [
     title: "Lady in Red Feathers",
     caption: "A whole entire dream • Red carpet royalty 🌹",
     aspectRatio: "portrait",
+    objectPosition: "50% 42%",
   },
   {
     id: "harleen-cafe-terracotta",
@@ -37,6 +39,7 @@ export const MEDIA_CATALOG: MediaItem[] = [
     title: "Terracotta & Golden Glow",
     caption: "That radiant effortless smile at the cafe ☕",
     aspectRatio: "portrait",
+    objectPosition: "50% 56%",
   },
   {
     id: "harleen-teddy-crown",
@@ -55,6 +58,7 @@ export const MEDIA_CATALOG: MediaItem[] = [
     title: "Statement Jewels & Vest",
     caption: "Dressed to perfection • Timeless royalty 🖤",
     aspectRatio: "portrait",
+    objectPosition: "50% 22%",
   },
   {
     id: "harleen-bedtime-glasses",
@@ -64,6 +68,7 @@ export const MEDIA_CATALOG: MediaItem[] = [
     title: "Late Night Aesthetic Whispers",
     caption: "Sweet bedtime thoughts with glasses 🌙",
     aspectRatio: "portrait",
+    objectPosition: "50% 38%",
   },
   {
     id: "harleen-warm-hug",
@@ -90,7 +95,8 @@ export const MEDIA_CATALOG: MediaItem[] = [
     category: "harleen 4 life",
     title: "Subtitled In Coolness",
     caption: "Harleen rock-on energy with black frames 🎸",
-    aspectRatio: "portrait",
+    aspectRatio: "landscape",
+    objectPosition: "50% 44%",
   },
   {
     id: "vid-yellow-jersey-wink",
@@ -121,7 +127,8 @@ export const MEDIA_CATALOG: MediaItem[] = [
     category: "sick in ethnic",
     title: "Golden Dragonfly Crown",
     caption: "Royalty personified with heirloom gold 🦋",
-    aspectRatio: "portrait",
+    aspectRatio: "landscape",
+    objectPosition: "50% 42%",
   },
   {
     id: "vid-ethnic-jhumkas-glam",
@@ -132,6 +139,7 @@ export const MEDIA_CATALOG: MediaItem[] = [
     caption: "Looking like a goddess in traditional black & gold ✨",
     poster: "/media/vid-ethnic-jhumkas-glam-poster.jpg",
     aspectRatio: "portrait",
+    objectPosition: "50% 35%",
   },
   {
     id: "vid-yellow-kurta-royalty",
@@ -183,6 +191,7 @@ export const MEDIA_CATALOG: MediaItem[] = [
     title: "The Legendary Popaaa Face",
     caption: "Unfiltered chaos & the cutest silly expression 😂",
     aspectRatio: "portrait",
+    objectPosition: "50% 80%",
   },
   {
     id: "popaaa-cheek-pinch",
@@ -192,6 +201,7 @@ export const MEDIA_CATALOG: MediaItem[] = [
     title: "Cheek Squish Chronicles",
     caption: "Nobody makes silly moments cuter than you 🧸",
     aspectRatio: "portrait",
+    objectPosition: "50% 55%",
   },
   {
     id: "popaaa-hand-on-nose",
@@ -210,6 +220,7 @@ export const MEDIA_CATALOG: MediaItem[] = [
     title: "Maximum Cheeks Squish",
     caption: "Proof that you are the most adorably goofy person 🎀",
     aspectRatio: "portrait",
+    objectPosition: "50% 52%",
   },
   {
     id: "popaaa-duo-smile",
@@ -228,6 +239,7 @@ export const MEDIA_CATALOG: MediaItem[] = [
     title: "Unhinged Smiles",
     caption: "The real us behind closed doors 💖",
     aspectRatio: "portrait",
+    objectPosition: "50% 45%",
   },
   {
     id: "popaaa-thumbsup-bedtime",
@@ -237,6 +249,7 @@ export const MEDIA_CATALOG: MediaItem[] = [
     title: "Thumbs Up Bedtime Report",
     caption: "Everything is good in the world 👍",
     aspectRatio: "portrait",
+    objectPosition: "50% 60%",
   },
   {
     id: "popaaa-grimace-videocall",
@@ -246,6 +259,7 @@ export const MEDIA_CATALOG: MediaItem[] = [
     title: "Late Night Video Call Gremlin",
     caption: "When the FaceTime lag hits just right 🤪",
     aspectRatio: "portrait",
+    objectPosition: "50% 68%",
   },
   {
     id: "popaaa-closeup-sleepyhead",
@@ -255,6 +269,7 @@ export const MEDIA_CATALOG: MediaItem[] = [
     title: "0.5x Ultra Close-up",
     caption: "The most sacred late night sleepy face 😴",
     aspectRatio: "portrait",
+    objectPosition: "50% 78%",
   },
   {
     id: "vid-penguin-snow-hug",
@@ -315,6 +330,7 @@ export const MEDIA_CATALOG: MediaItem[] = [
     title: "French Almond & Chunky Gold",
     caption: "Nail game unmatched • Pure aesthetic grace 💅",
     aspectRatio: "portrait",
+    objectPosition: "50% 46%",
   },
   {
     id: "nails-stars-stripes",
@@ -324,6 +340,7 @@ export const MEDIA_CATALOG: MediaItem[] = [
     title: "Stars, Stripes & French Tips",
     caption: "Artisan manicure perfection ✦",
     aspectRatio: "portrait",
+    objectPosition: "50% 54%",
   },
   {
     id: "nails-pink-pajamas-rings",
@@ -333,5 +350,6 @@ export const MEDIA_CATALOG: MediaItem[] = [
     title: "Glitter, Gems & Floral Rings",
     caption: "Pajama glam & immaculate manicure details ✨",
     aspectRatio: "portrait",
+    objectPosition: "50% 18%",
   },
 ];

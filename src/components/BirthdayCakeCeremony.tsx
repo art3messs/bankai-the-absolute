@@ -6,6 +6,9 @@ import confetti from "canvas-confetti";
 import { Mic, CheckCircle2, Flame, RotateCcw, Sparkles } from "lucide-react";
 import { COPY } from "@/data/copy";
 import { getBirthdayDetails } from "@/data/config";
+import { EASE_EDITORIAL, VIEWPORT_EDITORIAL } from "@/lib/motion";
+import { SectionMasthead } from "@/components/ui/TextReveal";
+import Magnetic from "@/components/ui/Magnetic";
 
 interface BirthdayCakeCeremonyProps {
   recipientName: string;
@@ -57,6 +60,8 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
   const analyserRef = useRef<AnalyserNode | null>(null);
   const micStreamRef = useRef<MediaStream | null>(null);
   const animationFrameRef = useRef<number | null>(null);
+  const isMountedRef = useRef(true);
+  const lastBreathLevelRef = useRef(0);
 
   const playWishChime = () => {
     try {
@@ -138,10 +143,19 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
           autoGainControl: false,
         },
       });
+      if (!isMountedRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       micStreamRef.current = stream;
 
       const audioCtx = new (window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+      if (!isMountedRef.current) {
+        audioCtx.close().catch(() => {});
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       audioContextRef.current = audioCtx;
 
       const analyser = audioCtx.createAnalyser();
@@ -160,6 +174,7 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
       let sustainedPuffFrames = 0;
 
       const checkBlow = () => {
+        if (!isMountedRef.current) return;
         analyser.getByteFrequencyData(dataArray);
         let lowFreqSum = 0;
         const lowBinsCount = 5;
@@ -179,7 +194,11 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
         }
 
         const delta = Math.max(0, lowFreqAvg - baselineNoise);
-        setBreathLevel(Math.min(100, Math.round((delta / 40) * 100)));
+        const nextBreath = Math.min(100, Math.round((delta / 40) * 100));
+        if (Math.abs(nextBreath - lastBreathLevelRef.current) >= 3 || (nextBreath === 0 && lastBreathLevelRef.current !== 0)) {
+          lastBreathLevelRef.current = nextBreath;
+          setBreathLevel(nextBreath);
+        }
 
         if (lowFreqAvg > baselineNoise + 25) {
           sustainedPuffFrames++;
@@ -195,13 +214,17 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
       };
       animationFrameRef.current = requestAnimationFrame(checkBlow);
     } catch {
-      setMicError("Microphone permission unavailable — tap the cake instead!");
-      setMicActive(false);
+      if (isMountedRef.current) {
+        setMicError("Microphone permission unavailable — tap the cake instead!");
+        setMicActive(false);
+      }
     }
   };
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       stopMic();
     };
   }, []);
@@ -209,16 +232,23 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
   const flameSkewDeg = Math.min(26, (breathLevel / 100) * 26);
 
   return (
-    <section id="cake" className="relative z-10 max-w-4xl mx-auto px-4 py-8 sm:py-12 flex flex-col items-center text-center">
-      <h2 className="font-serif text-3xl sm:text-5xl text-ink font-normal">
-        {COPY.cake.heading}
-      </h2>
-      <p className="font-hand text-2xl sm:text-3xl text-ink/80 mt-2 max-w-xl leading-relaxed">
-        &ldquo;{COPY.cake.instruction}&rdquo;
-      </p>
+    <section id="cake" className="relative max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex flex-col items-center text-center">
+      <SectionMasthead
+        index="01"
+        eyebrow="Celebration Ritual"
+        heading={COPY.cake.heading}
+        subtitle={COPY.cake.instruction}
+      />
 
       {/* 3D Interactive Velvet Candlelight Cake Stage */}
-      <div style={{ perspective: 1200 }} className="w-full max-w-2xl mt-8 flex justify-center select-none">
+      <motion.div
+        initial={{ opacity: 0.25, y: 24, scale: 0.975 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={VIEWPORT_EDITORIAL}
+        transition={{ duration: 0.72, ease: EASE_EDITORIAL }}
+        style={{ perspective: 1200 }}
+        className="w-full max-w-2xl mt-7 flex justify-center select-none"
+      >
         <motion.div
           ref={stageRef}
           onMouseMove={handleMouseMove}
@@ -230,6 +260,7 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
           }}
           role="button"
           tabIndex={0}
+          data-cursor={candlesOut ? "RELIGHT" : "BLOW"}
           aria-label={
             candlesOut
               ? "Cake candles extinguished. Tap or press enter to relight."
@@ -242,12 +273,12 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
               else blowOutCandles();
             }
           }}
-          className="relative w-full p-5 sm:p-10 rounded-[28px] border border-gold/30 shadow-[0_28px_70px_rgba(43,21,36,0.16)] flex flex-col items-center cursor-pointer group outline-none focus-visible:ring-2 focus-visible:ring-strawberry transition-colors duration-700"
+          className="relative w-full p-4 sm:p-10 rounded-[22px] border border-gold/30 shadow-[0_28px_70px_rgba(43,21,36,0.16)] flex flex-col items-center cursor-pointer group outline-none focus-visible:ring-2 focus-visible:ring-strawberry transition-colors duration-700"
           onClick={candlesOut ? relightCandles : blowOutCandles}
           title={candlesOut ? "Tap cake to relight candles!" : "Tap cake or blow into mic to extinguish!"}
         >
           {/* Rounded-corner Clip Layer for Backdrop & Glare (kept separate from preserve-3d buttons) */}
-          <div className="pointer-events-none absolute inset-0 rounded-[28px] overflow-hidden z-0">
+          <div className="pointer-events-none absolute inset-0 rounded-[22px] overflow-hidden z-0">
             {/* Ambient Theatrical Stage Backdrop (Warm Candlelight -> Celestial Starlight after blowout) */}
             <div
               aria-hidden="true"
@@ -268,7 +299,11 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0, transition: { duration: 0.5 } }}
                   aria-hidden="true"
-                  className="absolute top-4 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full bg-amber-300/35 blur-3xl"
+                  className="absolute top-4 left-1/2 -translate-x-1/2 w-72 h-72 rounded-full"
+                  style={{
+                    background:
+                      "radial-gradient(circle, rgba(252,211,77,0.34) 0%, rgba(252,211,77,0.08) 46%, transparent 72%)",
+                  }}
                 />
               ) : (
                 <motion.div
@@ -281,23 +316,20 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
                 >
                   {[
                     { left: "14%", top: "18%", delay: 0 },
-                    { left: "26%", top: "12%", delay: 0.25 },
-                    { left: "72%", top: "14%", delay: 0.45 },
-                    { left: "86%", top: "22%", delay: 0.15 },
-                    { left: "18%", top: "48%", delay: 0.6 },
-                    { left: "82%", top: "52%", delay: 0.35 },
+                    { left: "26%", top: "12%", delay: 0.12 },
+                    { left: "72%", top: "14%", delay: 0.22 },
+                    { left: "86%", top: "22%", delay: 0.08 },
+                    { left: "18%", top: "48%", delay: 0.3 },
+                    { left: "82%", top: "52%", delay: 0.18 },
                   ].map((star, idx) => (
                     <motion.span
                       key={idx}
-                      initial={{ opacity: 0, scale: 0.4 }}
-                      animate={{
-                        opacity: [0.35, 1, 0.45],
-                        scale: [0.85, 1.25, 0.9],
-                      }}
+                      initial={{ opacity: 0, scale: 0.5 }}
+                      animate={{ opacity: 0.85, scale: 1 }}
                       transition={{
-                        repeat: Infinity,
-                        duration: 2.2,
+                        duration: 0.45,
                         delay: star.delay,
+                        ease: EASE_EDITORIAL,
                       }}
                       className="absolute text-gold text-sm select-none"
                       style={{ left: star.left, top: star.top }}
@@ -318,7 +350,7 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
 
           {/* 3D FLOATING CAKE + NUMBER CANDLES STAGE */}
           <div
-            className="relative z-20 w-full max-w-[300px] sm:max-w-[340px] h-[250px] sm:h-[330px] my-1 flex flex-col items-center justify-end"
+            className="relative z-20 w-full max-w-[260px] sm:max-w-[340px] h-[240px] sm:h-[330px] my-1 flex flex-col items-center justify-end"
             style={{ transform: "translateZ(48px)", transformStyle: "preserve-3d" }}
           >
             {/* NUMBER CANDLES ("1" and "9") ANCHORED ON TOP TIER */}
@@ -523,7 +555,7 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
               </motion.div>
             ) : (
               <p className="text-xs sm:text-sm text-ink/85 font-sans flex items-center gap-1.5">
-                <Flame className="w-3.5 h-3.5 text-strawberry animate-pulse" />
+                <Flame className="w-3.5 h-3.5 text-strawberry" />
                 <span>{COPY.cake.blowPrompt}</span>
               </p>
             )}
@@ -536,29 +568,33 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
             onClick={(e) => e.stopPropagation()}
           >
             {!candlesOut ? (
-              <button
-                type="button"
-                onClick={micActive ? stopMic : startMic}
-                className={`flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-full text-xs font-semibold transition-all shadow-md cursor-pointer ${
-                  micActive
-                    ? "bg-strawberry text-paper animate-pulse ring-2 ring-gold-light"
-                    : "bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper border border-gold-light/30 hover:brightness-110"
-                }`}
-              >
-                <Mic className="w-3.5 h-3.5" />
-                <span className="font-sans">
-                  {micActive ? COPY.cake.micButtonListening : COPY.cake.micButtonEnable}
-                </span>
-              </button>
+              <Magnetic strength={0.22} maxOffset={6}>
+                <button
+                  type="button"
+                  onClick={micActive ? stopMic : startMic}
+                  className={`flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-full text-xs font-semibold transition-all shadow-md cursor-pointer ${
+                    micActive
+                      ? "bg-strawberry text-paper ring-2 ring-gold-light"
+                      : "bg-gradient-to-r from-strawberry to-[#B81E4C] text-paper border border-gold-light/30 hover:brightness-110"
+                  }`}
+                >
+                  <Mic className="w-3.5 h-3.5" />
+                  <span className="font-sans">
+                    {micActive ? COPY.cake.micButtonListening : COPY.cake.micButtonEnable}
+                  </span>
+                </button>
+              </Magnetic>
             ) : (
-              <button
-                type="button"
-                onClick={relightCandles}
-                className="flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-full bg-paper hover:bg-strawberry/5 text-strawberry border border-strawberry/60 text-xs font-semibold transition-all shadow-sm cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5 text-strawberry" />
-                <span className="font-sans">{COPY.cake.relightButton}</span>
-              </button>
+              <Magnetic strength={0.22} maxOffset={6}>
+                <button
+                  type="button"
+                  onClick={relightCandles}
+                  className="flex items-center gap-2 px-5 py-2.5 min-h-[44px] rounded-full bg-paper hover:bg-strawberry/5 text-strawberry border border-strawberry/60 text-xs font-semibold transition-all shadow-sm cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5 text-strawberry" />
+                  <span className="font-sans">{COPY.cake.relightButton}</span>
+                </button>
+              </Magnetic>
             )}
           </div>
 
@@ -568,7 +604,7 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
             </p>
           )}
         </motion.div>
-      </div>
+      </motion.div>
 
       {/* Wish Made Celebration Banner */}
       <AnimatePresence>

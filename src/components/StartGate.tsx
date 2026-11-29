@@ -4,14 +4,25 @@ import React, { useEffect, useState, useRef, useCallback } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useMotionTemplate } from "framer-motion";
 import { Headphones, ArrowDown, Sparkles } from "lucide-react";
-import confetti from "canvas-confetti";
 import { COPY } from "@/data/copy";
+import { EASE_EDITORIAL } from "@/lib/motion";
+import { useDialogAccessibility } from "@/lib/useDialogAccessibility";
+import Magnetic from "@/components/ui/Magnetic";
 
 interface StartGateProps {
   onStart: () => void;
   isOpen: boolean;
   recipientName: string;
 }
+
+const COSMOS_STARS = Array.from({ length: 14 }, (_, i) => ({
+  id: i,
+  x: Math.round(((i * 37.3 + 11) % 94) * 10) / 10,
+  y: Math.round(((i * 53.7 + 7) % 92) * 10) / 10,
+  size: 1.5 + (i % 3),
+  delay: (i * 0.4) % 3,
+  duration: 2.6 + (i % 3) * 0.7,
+}));
 
 export default function StartGate({ onStart, isOpen, recipientName }: StartGateProps) {
   const [isUnveiling, setIsUnveiling] = useState(false);
@@ -23,18 +34,18 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
   // Scroll-driven portal zoom motion values
   const zoomProgress = useMotionValue(0);
   const zoomProgressRef = useRef(0);
-  const easedZoomProgress = useSpring(zoomProgress, { damping: 28, stiffness: 115, mass: 0.8 });
-  const portraitScale = useTransform(easedZoomProgress, [0, 0.2, 0.65, 1], [1, 1.18, 2.7, 5.5]);
+  const easedZoomProgress = useSpring(zoomProgress, { damping: 28, stiffness: 125, mass: 0.75 });
+  const portraitScale = useTransform(easedZoomProgress, [0, 0.2, 0.65, 1], [1, 1.15, 2.4, 4.8]);
   const gateOpacity = useTransform(easedZoomProgress, [0.78, 1], [1, 0]);
-  const haloScale = useTransform(easedZoomProgress, [0, 1], [1, 1.8]);
+  const haloScale = useTransform(easedZoomProgress, [0, 1], [1, 1.6]);
   const ringDashOffset = useTransform(easedZoomProgress, [0, 1], [138, 0]);
 
   // 3D tilt + specular sheen physics
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const springConfig = { damping: 20, stiffness: 200, mass: 0.5 };
-  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [14, -14]), springConfig);
-  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-14, 14]), springConfig);
+  const springConfig = { damping: 22, stiffness: 210, mass: 0.5 };
+  const rotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [11, -11]), springConfig);
+  const rotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-11, 11]), springConfig);
   const sheenX = useTransform(mouseX, [-0.5, 0.5], ["15%", "85%"]);
   const sheenY = useTransform(mouseY, [-0.5, 0.5], ["15%", "85%"]);
   const sheenBg = useMotionTemplate`radial-gradient(circle at ${sheenX} ${sheenY}, rgba(255,245,220,0.28) 0%, rgba(255,255,255,0) 60%)`;
@@ -67,23 +78,6 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
     };
   }, []);
 
-  const petals = Array.from({ length: 16 }, (_, i) => ({
-    id: i,
-    x: Math.round((i * 6.1 + Math.sin(i) * 2.5) * 100) / 100,
-    delay: (i * 0.45) % 6,
-    duration: 7 + ((i * 0.7) % 5),
-    size: 13 + ((i * 3) % 10),
-  }));
-
-  const cosmosStars = Array.from({ length: 24 }, (_, i) => ({
-    id: i,
-    x: Math.round(((i * 37.3 + 11) % 96) * 10) / 10,
-    y: Math.round(((i * 53.7 + 7) % 94) * 10) / 10,
-    size: 1.5 + (i % 3),
-    delay: (i * 0.35) % 3,
-    duration: 2.2 + (i % 4) * 0.6,
-  }));
-
   const handleTriggerStart = useCallback(() => {
     if (hasTriggeredRef.current) return;
     hasTriggeredRef.current = true;
@@ -101,29 +95,34 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
     zoomProgressRef.current = 1;
     zoomProgress.set(1);
 
-    confetti({
-      particleCount: 95,
-      spread: 95,
-      origin: { y: 0.52 },
-      colors: ["#D4285A", "#F4B9C9", "#C89B3C", "#F6E5B6", "#FFFFFF"],
-    });
+    const isReduced =
+      prefersReducedMotion ||
+      (typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    if (isReduced) {
+      onStart();
+      return;
+    }
 
     setTimeout(() => {
       onStart();
-    }, 620);
-  }, [onStart, zoomProgress]);
+    }, 420);
+  }, [onStart, prefersReducedMotion, zoomProgress]);
+
+  useDialogAccessibility({
+    isOpen,
+    onClose: handleTriggerStart,
+    dialogRef: gateRef,
+    initialFocusRef: gateRef,
+    restoreFocus: false,
+    resetConfetti: false,
+  });
 
   useEffect(() => {
     if (!isOpen) return;
 
-    const originalBodyOverflow = document.body.style.overflow;
-    const originalHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
-
     return () => {
-      document.body.style.overflow = originalBodyOverflow;
-      document.documentElement.style.overflow = originalHtmlOverflow;
       window.scrollTo(0, 0);
     };
   }, [isOpen]);
@@ -175,7 +174,7 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       if (e.deltaY > 4) {
-        const delta = Math.min(0.32, e.deltaY / 260);
+        const delta = Math.min(0.32, e.deltaY / 240);
         const progress = Math.min(1, Math.max(0, zoomProgressRef.current + delta));
         zoomProgressRef.current = progress;
         zoomProgress.set(progress);
@@ -195,6 +194,12 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
     if (!isOpen) return;
 
     const onKeyDown = (e: KeyboardEvent) => {
+      const targetEl = e.target instanceof Element ? e.target : null;
+      const isFocusedControl = Boolean(targetEl?.closest("button, [role='button']"));
+      if (isFocusedControl && (e.key === "Enter" || e.key === " ")) {
+        return;
+      }
+
       if (prefersReducedMotion) {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -205,7 +210,7 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
 
       if (e.key === " " || e.key === "ArrowDown" || e.key === "PageDown" || e.key === "ArrowRight") {
         e.preventDefault();
-        const step = e.key === "PageDown" || e.key === " " ? 0.35 : 0.22;
+        const step = e.key === "PageDown" || e.key === " " ? 0.38 : 0.24;
         const progress = Math.min(1, Math.max(0, zoomProgressRef.current + step));
         zoomProgressRef.current = progress;
         zoomProgress.set(progress);
@@ -227,12 +232,17 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
       {isOpen && (
         <motion.div
           ref={gateRef}
+          tabIndex={-1}
           initial={{ opacity: 1 }}
-          exit={{
-            opacity: 0,
-            scale: 1.06,
-            transition: { duration: 0.65, ease: "easeInOut" },
-          }}
+          exit={
+            prefersReducedMotion
+              ? { opacity: 0, transition: { duration: 0 } }
+              : {
+                  opacity: 0,
+                  scale: 1.04,
+                  transition: { duration: 0.48, ease: EASE_EDITORIAL },
+                }
+          }
           style={{
             background:
               "radial-gradient(circle at 50% 38%, #58074D 0%, #2C062D 45%, #120214 100%)",
@@ -242,56 +252,60 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
           role="dialog"
           aria-modal="true"
           aria-label="Welcome Gate for Harleen's Birthday"
-          className={`fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-6 select-none overflow-hidden touch-none ${
+          data-cursor-theme="dark"
+          className={`fixed inset-0 z-50 flex flex-col items-center justify-center p-4 sm:p-6 select-none overflow-hidden touch-none outline-none ${
             isUnveiling ? "pointer-events-none" : ""
           }`}
         >
-          {/* Ambient Orbital Gold Rings & Rose Glow */}
+          {/* Ambient Orbital Gold Aperture */}
           {!prefersReducedMotion && (
             <motion.div
               aria-hidden="true"
               style={{ scale: haloScale }}
               className="absolute inset-0 flex items-center justify-center pointer-events-none"
             >
-              <div className="w-[460px] h-[460px] sm:w-[580px] sm:h-[580px] rounded-full bg-strawberry/20 blur-[110px]" />
               <div
-                className="absolute w-[390px] h-[390px] sm:w-[520px] sm:h-[520px] rounded-full border border-gold-light/15 animate-spin"
-                style={{ animationDuration: "42s" }}
+                className="w-[420px] h-[420px] sm:w-[560px] sm:h-[560px] rounded-full"
+                style={{
+                  background:
+                    "radial-gradient(circle, rgba(212,40,90,0.18) 0%, rgba(212,40,90,0.05) 48%, transparent 72%)",
+                }}
               />
-              <div
-                className="absolute w-[340px] h-[340px] sm:w-[440px] sm:h-[440px] rounded-full border border-dashed border-box-pink/20 animate-spin"
-                style={{ animationDuration: "28s", animationDirection: "reverse" }}
-              />
+              <div className="absolute w-[380px] h-[380px] sm:w-[500px] sm:h-[500px] rounded-full border border-gold-light/18" />
+              <div className="absolute w-[320px] h-[320px] sm:w-[420px] sm:h-[420px] rounded-full border border-dashed border-box-pink/20" />
             </motion.div>
           )}
 
-          {/* Top-Right Accessible Enter Button */}
-          <button
-            type="button"
-            tabIndex={0}
-            onClick={handleTriggerStart}
-            aria-label="Enter site"
-            className="absolute top-4 right-4 z-50 flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md text-paper text-xs font-sans font-semibold uppercase tracking-wider border border-gold-light/35 shadow-lg cursor-pointer transition-all active:scale-95 focus:outline-hidden focus:ring-2 focus:ring-gold-light"
-          >
-            <span>Enter Site</span>
-            <ArrowDown className="w-3.5 h-3.5 text-gold-light" />
-          </button>
+          {/* Top-Right Accessible Skip/Enter Action */}
+          <div className="absolute top-4 right-4 z-50">
+            <Magnetic strength={0.2} maxOffset={5}>
+              <button
+                type="button"
+                tabIndex={0}
+                onClick={handleTriggerStart}
+                aria-label="Enter site"
+                className="flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-full bg-white/14 hover:bg-white/24 text-paper text-xs font-sans font-semibold uppercase tracking-wider border border-gold-light/35 shadow-lg cursor-pointer transition-all active:scale-95"
+              >
+                <span>Enter Site</span>
+                <ArrowDown className="w-3.5 h-3.5 text-gold-light" />
+              </button>
+            </Magnetic>
+          </div>
 
-          {/* Twinkling Gold Nocturnal Stars */}
+          {/* Quiet Gold Dust Constellations */}
           {!prefersReducedMotion &&
-            cosmosStars.map((star) => (
+            COSMOS_STARS.map((star) => (
               <motion.span
                 key={`cosmos-${star.id}`}
                 aria-hidden="true"
-                initial={{ opacity: 0.2 }}
-                animate={{ opacity: [0.18, 0.9, 0.25] }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: star.id % 2 === 0 ? 0.65 : 0.4 }}
                 transition={{
-                  repeat: Infinity,
-                  duration: star.duration,
-                  delay: star.delay,
-                  ease: "easeInOut",
+                  duration: 0.9,
+                  delay: Math.min(0.5, star.delay * 0.2),
+                  ease: EASE_EDITORIAL,
                 }}
-                className="absolute rounded-full bg-gold-light pointer-events-none shadow-[0_0_8px_rgba(246,229,182,0.85)]"
+                className="absolute rounded-full bg-gold-light pointer-events-none"
                 style={{
                   left: `${star.x}%`,
                   top: `${star.y}%`,
@@ -301,45 +315,25 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
               />
             ))}
 
-          {/* Floating Rose Petals */}
-          {!prefersReducedMotion &&
-            petals.map((p) => (
-              <motion.div
-                key={p.id}
-                initial={{ y: -50, opacity: 0, rotate: 0 }}
-                animate={{
-                  y: ["0vh", "110vh"],
-                  opacity: [0, 0.7, 0.8, 0],
-                  rotate: [0, 180, 360],
-                  x: [0, Math.sin(p.id) * 32, 0],
-                }}
-                transition={{
-                  duration: p.duration,
-                  delay: p.delay,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-                className="absolute pointer-events-none select-none text-box-pink/40"
-                style={{
-                  left: `${p.x}%`,
-                  fontSize: `${p.size}px`,
-                }}
-              >
-                🌸
-              </motion.div>
-            ))}
-
-          {/* Central Editorial Cinema Portal with 3D Perspective */}
-          <div
+          {/* Central Editorial Cinema Portal */}
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
             className="relative z-10 w-full max-w-md flex flex-col items-center text-center"
             style={{ perspective: 1100 }}
           >
-            {/* Outer portrait motion.div using scale: portraitScale */}
+            <span className="text-[10px] font-sans uppercase tracking-[0.28em] text-gold-light/80 mb-3">
+              {COPY.startGate.badge}
+            </span>
+
+            {/* Outer Portrait Plate */}
             <motion.div
               ref={cardRef}
               role="button"
               tabIndex={0}
               aria-label="Portrait of Harleen. Click or press Enter to step into the site"
+              data-cursor="OPEN"
               onMouseMove={handleMouseMove}
               onMouseLeave={handleMouseLeave}
               onClick={handleTriggerStart}
@@ -355,14 +349,14 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
                 rotateY: prefersReducedMotion ? 0 : rotateY,
                 transformStyle: "preserve-3d",
               }}
-              className="relative w-full aspect-[3/4] max-w-[270px] sm:max-w-[300px] rounded-[2rem] p-2 bg-gradient-to-br from-gold-light/40 via-white/15 to-strawberry/35 border border-gold-light/45 shadow-[0_30px_80px_rgba(0,0,0,0.65)] cursor-pointer group transition-shadow outline-hidden focus:ring-2 focus:ring-gold-light"
+              className="relative w-full aspect-[3/4] max-w-[260px] sm:max-w-[295px] rounded-[24px] p-1.5 bg-gradient-to-br from-gold-light/45 via-white/15 to-strawberry/35 border border-gold-light/45 shadow-[0_32px_80px_rgba(0,0,0,0.68)] cursor-pointer group transition-shadow"
             >
-              {/* Filigree Corner Accents */}
-              <div className="pointer-events-none absolute -top-2 -left-2 w-6 h-6 border-t-2 border-l-2 border-gold-light/80 rounded-tl-xl" />
-              <div className="pointer-events-none absolute -bottom-2 -right-2 w-6 h-6 border-b-2 border-r-2 border-gold-light/80 rounded-br-xl" />
+              {/* Filigree Corner Brackets */}
+              <div className="pointer-events-none absolute -top-2 -left-2 w-6 h-6 border-t-2 border-l-2 border-gold-light/85 rounded-tl-xl" />
+              <div className="pointer-events-none absolute -bottom-2 -right-2 w-6 h-6 border-b-2 border-r-2 border-gold-light/85 rounded-br-xl" />
 
               <div
-                className="relative w-full h-full rounded-[1.6rem] overflow-hidden bg-black/70 shadow-inner"
+                className="relative w-full h-full rounded-[19px] overflow-hidden bg-black/75 shadow-inner"
                 style={{ transform: "translateZ(30px)", transformStyle: "preserve-3d" }}
               >
                 <Image
@@ -381,7 +375,7 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
                   />
                 )}
 
-                <div className="absolute inset-0 bg-gradient-to-t from-[#160219]/90 via-transparent to-black/25 pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#160219]/92 via-transparent to-black/25 pointer-events-none" />
 
                 <div
                   className="absolute bottom-5 inset-x-4 flex flex-col items-center text-center text-white z-10"
@@ -400,8 +394,8 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
             {/* Enter CTA + Scroll Progress Ring */}
             <div className="mt-5 flex items-center gap-3 z-10">
               {!prefersReducedMotion && (
-                <div className="relative w-12 h-12 flex items-center justify-center shrink-0" aria-hidden="true">
-                  <svg className="w-12 h-12 -rotate-90" viewBox="0 0 48 48">
+                <div className="relative w-11 h-11 flex items-center justify-center shrink-0" aria-hidden="true">
+                  <svg className="w-11 h-11 -rotate-90" viewBox="0 0 48 48">
                     <circle
                       cx="24"
                       cy="24"
@@ -422,19 +416,21 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
                       style={{ strokeDashoffset: ringDashOffset }}
                     />
                   </svg>
-                  <Sparkles className="w-4 h-4 text-gold-light absolute" />
+                  <Sparkles className="w-3.5 h-3.5 text-gold-light absolute" />
                 </div>
               )}
 
-              <button
-                type="button"
-                tabIndex={0}
-                onClick={handleTriggerStart}
-                aria-label="Step into your world"
-                className="px-7 py-3 min-h-[44px] rounded-full bg-gradient-to-r from-strawberry via-[#E1386C] to-strawberry text-paper font-sans font-semibold text-xs uppercase tracking-widest shadow-[0_10px_30px_rgba(212,40,90,0.45)] border border-gold-light/40 hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-white"
-              >
-                <span>{COPY.startGate.enterButton}</span>
-              </button>
+              <Magnetic strength={0.26} maxOffset={8}>
+                <button
+                  type="button"
+                  tabIndex={0}
+                  onClick={handleTriggerStart}
+                  aria-label="Step into your world"
+                  className="px-7 py-3 min-h-[44px] rounded-full bg-gradient-to-r from-strawberry via-[#E1386C] to-strawberry text-paper font-sans font-semibold text-xs uppercase tracking-widest shadow-[0_10px_30px_rgba(212,40,90,0.45)] border border-gold-light/40 hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>{COPY.startGate.enterButton}</span>
+                </button>
+              </Magnetic>
             </div>
 
             {!prefersReducedMotion && (
@@ -447,7 +443,7 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
               <Headphones className="w-3.5 h-3.5 text-box-pink" />
               <span>{COPY.startGate.audioHint}</span>
             </div>
-          </div>
+          </motion.div>
         </motion.div>
       )}
     </AnimatePresence>
