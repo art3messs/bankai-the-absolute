@@ -85,7 +85,7 @@ export default function SixteenReasons() {
     : orderedItems;
 
   return (
-    <section id="reasons" className="relative max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 flex flex-col items-center text-center">
+    <section id="reasons" className="relative max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex flex-col items-center text-center">
       <SectionMasthead
         index="04"
         eyebrow="Sixteen Truths"

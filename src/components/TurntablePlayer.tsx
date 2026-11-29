@@ -175,7 +175,7 @@ export default function TurntablePlayer({ autoPlayTrigger }: TurntablePlayerProp
   const spotifyEmbedSrc = `https://open.spotify.com/embed/playlist/${BIRTHDAY_CONFIG.spotifyPlaylistId || "06Aj93NfdzlxVX8Sw1dlXK"}?utm_source=generator&theme=0`;
 
   return (
-    <section id="sound" className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-14 flex flex-col items-center text-center">
+    <section id="sound" className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex flex-col items-center text-center">
       <audio
         ref={audioRef}
         src={currentTrack.src}
@@ -222,7 +222,7 @@ export default function TurntablePlayer({ autoPlayTrigger }: TurntablePlayerProp
         whileInView={{ opacity: 1, y: 0 }}
         viewport={VIEWPORT_ONCE}
         transition={{ duration: 0.7, ease: EASE_EDITORIAL }}
-        className="w-full max-w-4xl mt-7 p-6 sm:p-10 rounded-[22px] editorial-frame relative overflow-hidden"
+        className="w-full max-w-4xl mt-7 p-4 sm:p-10 rounded-[22px] editorial-frame relative overflow-hidden"
       >
         {/* Top Deck Status Bar */}
         <div className="w-full flex items-center justify-between text-[11px] font-sans uppercase tracking-[0.2em] text-mauve pb-4 mb-6 border-b border-gold/25">

@@ -212,7 +212,7 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
   const flameSkewDeg = Math.min(26, (breathLevel / 100) * 26);
 
   return (
-    <section id="cake" className="relative max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-14 flex flex-col items-center text-center">
+    <section id="cake" className="relative max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex flex-col items-center text-center">
       <SectionMasthead
         index="01"
         eyebrow="Celebration Ritual"
@@ -246,12 +246,12 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
               else blowOutCandles();
             }
           }}
-          className="relative w-full p-5 sm:p-10 rounded-[28px] border border-gold/30 shadow-[0_28px_70px_rgba(43,21,36,0.16)] flex flex-col items-center cursor-pointer group outline-none focus-visible:ring-2 focus-visible:ring-strawberry transition-colors duration-700"
+          className="relative w-full p-4 sm:p-10 rounded-[22px] border border-gold/30 shadow-[0_28px_70px_rgba(43,21,36,0.16)] flex flex-col items-center cursor-pointer group outline-none focus-visible:ring-2 focus-visible:ring-strawberry transition-colors duration-700"
           onClick={candlesOut ? relightCandles : blowOutCandles}
           title={candlesOut ? "Tap cake to relight candles!" : "Tap cake or blow into mic to extinguish!"}
         >
           {/* Rounded-corner Clip Layer for Backdrop & Glare (kept separate from preserve-3d buttons) */}
-          <div className="pointer-events-none absolute inset-0 rounded-[28px] overflow-hidden z-0">
+          <div className="pointer-events-none absolute inset-0 rounded-[22px] overflow-hidden z-0">
             {/* Ambient Theatrical Stage Backdrop (Warm Candlelight -> Celestial Starlight after blowout) */}
             <div
               aria-hidden="true"
@@ -323,7 +323,7 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
 
           {/* 3D FLOATING CAKE + NUMBER CANDLES STAGE */}
           <div
-            className="relative z-20 w-full max-w-[300px] sm:max-w-[340px] h-[250px] sm:h-[330px] my-1 flex flex-col items-center justify-end"
+            className="relative z-20 w-full max-w-[260px] sm:max-w-[340px] h-[240px] sm:h-[330px] my-1 flex flex-col items-center justify-end"
             style={{ transform: "translateZ(48px)", transformStyle: "preserve-3d" }}
           >
             {/* NUMBER CANDLES ("1" and "9") ANCHORED ON TOP TIER */}

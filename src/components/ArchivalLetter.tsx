@@ -32,7 +32,7 @@ export default function ArchivalLetter() {
   });
 
   return (
-    <section id="letter" className="relative max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-14 flex flex-col items-center text-center">
+    <section id="letter" className="relative max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex flex-col items-center text-center">
       <SectionMasthead
         index="06"
         eyebrow="Private Epistle"
@@ -66,13 +66,13 @@ export default function ArchivalLetter() {
           className="relative w-full h-72 sm:h-80 cursor-pointer select-none rounded-[22px] shadow-[0_28px_60px_rgba(43,21,36,0.16)] group transform-3d outline-hidden focus-visible:ring-2 focus-visible:ring-strawberry"
         >
           {/* Main Envelope Body */}
-          <div className="absolute inset-0 rounded-[28px] bg-gradient-to-br from-[#FFFDFD] via-[#FFF6F7] to-[#FCEAF0] border border-gold/40 overflow-hidden">
+          <div className="absolute inset-0 rounded-[22px] bg-gradient-to-br from-[#FFFDFD] via-[#FFF6F7] to-[#FCEAF0] border border-gold/40 overflow-hidden">
             {/* Air Mail Dashed Gold Heirloom Frame */}
-            <div className="absolute inset-3 rounded-[20px] border border-dashed border-gold/45 pointer-events-none" />
+            <div className="absolute inset-3 rounded-[14px] border border-dashed border-gold/45 pointer-events-none" />
           </div>
 
           {/* Vintage Postage Stamp */}
-          <div className="absolute top-6 right-7 w-14 h-16 rounded-md border-2 border-dashed border-strawberry/50 bg-rose-50/90 p-1 flex flex-col items-center justify-center text-center rotate-3 shadow-xs pointer-events-none">
+          <div className="absolute top-5 right-6 w-14 h-16 rounded-md border-2 border-dashed border-strawberry/50 bg-rose-50/90 p-1 flex flex-col items-center justify-center text-center rotate-3 shadow-xs pointer-events-none">
             <span className="text-[7px] font-mono uppercase tracking-widest text-strawberry font-bold">
               Paris Air
             </span>
@@ -81,11 +81,11 @@ export default function ArchivalLetter() {
           </div>
 
           {/* Envelope Flap */}
-          <div className="absolute top-0 inset-x-0 h-36 bg-gradient-to-b from-[#FBF4EB] to-[#F5E6DC] rounded-t-[28px] border-b border-gold/35 shadow-xs pointer-events-none" />
+          <div className="absolute top-0 inset-x-0 h-[7.75rem] bg-gradient-to-b from-[#FBF4EB] to-[#F5E6DC] rounded-t-[22px] border-b border-gold/35 shadow-xs pointer-events-none" />
 
           {/* 3D Champagne Gold Wax Seal Medallion */}
           <div
-            className="absolute top-32 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center"
+            className="absolute top-[7.75rem] left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center"
             style={{ transform: "translateZ(40px)" }}
           >
             <div className="relative w-16 h-16 rounded-full bg-gradient-to-tr from-[#A97B23] via-[#D4AF37] to-[#FFF2BE] p-1 shadow-[0_10px_25px_rgba(43,21,36,0.28)] border border-gold-light flex items-center justify-center group-hover:scale-110 transition-transform duration-300 overflow-hidden">
@@ -100,7 +100,7 @@ export default function ArchivalLetter() {
                 </span>
               </div>
             </div>
-            <span className="text-[11px] font-sans font-semibold text-strawberry mt-3 tracking-wide">
+            <span className="text-[11px] font-sans font-semibold text-strawberry mt-3 tracking-wide whitespace-nowrap">
               ✦ {COPY.letter.waxSealPrompt} ✦
             </span>
           </div>

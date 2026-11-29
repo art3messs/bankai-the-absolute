@@ -77,7 +77,7 @@ export default function MidnightVault() {
   };
 
   return (
-    <section id="vault" className="relative max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-14 flex flex-col items-center text-center">
+    <section id="vault" className="relative max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex flex-col items-center text-center">
       <SectionMasthead
         index="07"
         eyebrow="Restricted Keep"
@@ -91,11 +91,11 @@ export default function MidnightVault() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={VIEWPORT_ONCE}
         transition={{ duration: 0.7, ease: EASE_EDITORIAL }}
-        className="relative w-full max-w-2xl mt-7 p-6 sm:p-10 rounded-[22px] editorial-frame overflow-hidden"
+        className="relative w-full max-w-2xl mt-7 p-5 sm:p-10 rounded-[22px] editorial-frame overflow-hidden"
       >
         {/* Corner Filigree Framing */}
-        <div className="pointer-events-none absolute top-3 left-3 w-5 h-5 border-t border-l border-gold/45 rounded-tl-lg" />
-        <div className="pointer-events-none absolute bottom-3 right-3 w-5 h-5 border-b border-r border-gold/45 rounded-br-lg" />
+        <div className="pointer-events-none absolute top-2.5 left-2.5 w-4 h-4 sm:w-5 sm:h-5 border-t-2 border-l-2 border-[#9D731F]/70 rounded-tl-[10px]" />
+        <div className="pointer-events-none absolute bottom-2.5 right-2.5 w-4 h-4 sm:w-5 sm:h-5 border-b-2 border-r-2 border-[#9D731F]/70 rounded-br-[10px]" />
 
         <div className="flex flex-col items-center mb-6">
           <div className="relative w-16 h-16 rounded-full bg-gradient-to-tr from-strawberry/15 via-gold-light/40 to-strawberry/10 border border-gold/45 text-strawberry flex items-center justify-center mb-4 shadow-sm">

@@ -168,7 +168,7 @@ export default function GuestbookWall() {
   };
 
   return (
-    <section id="notes" className="relative max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-14 flex flex-col items-center text-center">
+    <section id="notes" className="relative max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex flex-col items-center text-center">
       <SectionMasthead
         index="08"
         eyebrow="Correspondence"
@@ -182,7 +182,7 @@ export default function GuestbookWall() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={VIEWPORT_ONCE}
         transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
-        className="w-full max-w-2xl mt-7 p-6 sm:p-8 rounded-[22px] editorial-frame text-left"
+        className="w-full max-w-3xl mt-7 p-5 sm:p-8 rounded-[22px] editorial-frame text-left"
       >
         {!reviewSubmitted ? (
           <form onSubmit={handleSubmitReview} className="flex flex-col gap-4">
@@ -282,7 +282,7 @@ export default function GuestbookWall() {
           <p className="text-xs text-strawberry py-4 text-center">{errorMessage}</p>
         )}
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 text-left pt-2">
+        <div className="grid grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-4 text-left pt-2">
           {wishes.map((w, idx) => (
             <div
               key={w.id}

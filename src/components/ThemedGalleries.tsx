@@ -130,7 +130,7 @@ export default function ThemedGalleries() {
   return (
     <section
       id="memories"
-      className="relative max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-14 flex flex-col items-center"
+      className="relative max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex flex-col items-center"
     >
       <PhotoLightbox
         item={selectedItem}

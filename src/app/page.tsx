@@ -200,7 +200,7 @@ export default function HomePage() {
       />
 
       {/* Editorial Frosted Header */}
-      <header className="sticky top-0 z-40 px-4 sm:px-8 py-3 bg-paper/82 backdrop-blur-xl border-b border-gold/25">
+      <header className="sticky top-0 z-40 px-3 sm:px-8 py-3 bg-paper/82 backdrop-blur-xl border-b border-gold/25">
         {/* Golden Reading Progress Filament */}
         <motion.div
           aria-hidden="true"
@@ -208,8 +208,8 @@ export default function HomePage() {
           className="absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-gradient-to-r from-strawberry via-gold to-strawberry"
         />
 
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -229,7 +229,7 @@ export default function HomePage() {
             )}
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             {/* Full-Screen Navigation Overlay Trigger */}
             <Magnetic strength={0.22} maxOffset={6}>
               <button
@@ -292,49 +292,49 @@ export default function HomePage() {
       {/* Main Experience */}
       <Hero3D />
 
-      <div className="max-w-5xl mx-auto px-6">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <div className="editorial-rule" />
       </div>
 
       <BirthdayCakeCeremony recipientName={BIRTHDAY_CONFIG.recipientName} />
 
-      <div className="max-w-5xl mx-auto px-6">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <div className="editorial-rule" />
       </div>
 
       <PhotoScrollReveal />
 
-      <div className="max-w-5xl mx-auto px-6">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <div className="editorial-rule" />
       </div>
 
       <TurntablePlayer autoPlayTrigger={hasStarted} />
 
-      <div className="max-w-5xl mx-auto px-6">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <div className="editorial-rule" />
       </div>
 
       <SixteenReasons />
 
-      <div className="max-w-5xl mx-auto px-6">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <div className="editorial-rule" />
       </div>
 
       <ThemedGalleries />
 
-      <div className="max-w-5xl mx-auto px-6">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <div className="editorial-rule" />
       </div>
 
       <ArchivalLetter />
 
-      <div className="max-w-5xl mx-auto px-6">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <div className="editorial-rule" />
       </div>
 
       <MidnightVault />
 
-      <div className="max-w-5xl mx-auto px-6">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6">
         <div className="editorial-rule" />
       </div>
 
