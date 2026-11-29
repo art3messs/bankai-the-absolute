@@ -8,6 +8,7 @@ import { CAPTIONS } from "@/data/captions";
 import { COPY } from "@/data/copy";
 import { EASE_EDITORIAL } from "@/lib/motion";
 import PhotoLightbox from "./PhotoLightbox";
+import HorizontalMemoryJourney from "./HorizontalMemoryJourney";
 import { Play, RotateCcw } from "lucide-react";
 import { SectionMasthead } from "@/components/ui/TextReveal";
 import Magnetic from "@/components/ui/Magnetic";
@@ -147,6 +148,9 @@ export default function ThemedGalleries() {
         subtitle={COPY.galleries.subtitle}
         className="mb-6 sm:mb-8"
       />
+
+      {/* Horizontal Memory Journey Runway (pinned on desktop, snap-scroll on mobile) */}
+      <HorizontalMemoryJourney onSelectFrame={openLightbox} />
 
       {/* Category Filter Rail */}
       <div className="flex flex-wrap items-center justify-center gap-2 mb-7 sm:mb-10 max-w-5xl w-full">
