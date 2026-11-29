@@ -21,12 +21,14 @@ import {
 import { EASE_EDITORIAL } from "@/lib/motion";
 import TextReveal from "@/components/ui/TextReveal";
 import Magnetic from "@/components/ui/Magnetic";
+import { useDesktopScrollEffects } from "@/components/ui/ScrollChoreography";
 
 const emptySubscribe = () => () => {};
 
 export default function Hero3D() {
   const staticDetails = getBirthdayDetails();
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const enableDesktopScroll = useDesktopScrollEffects();
   const [countdown, setCountdown] = useState<CountdownBreakdown | null>(null);
   const [tapCount, setTapCount] = useState(0);
   const [floatingHearts, setFloatingHearts] = useState<{ id: number; x: number }[]>([]);
@@ -34,12 +36,18 @@ export default function Hero3D() {
   const frameRef = useRef<HTMLDivElement>(null);
   const heartIdRef = useRef(0);
 
-  // Subtle restrained vertical parallax tied to section scroll progress
+  // Layered scroll-linked choreography for opening scene transition
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end start"],
   });
-  const frameParallaxY = useTransform(scrollYProgress, [0, 1], [0, -32]);
+  const glowParallaxY = useTransform(scrollYProgress, [0, 1], [0, 64]);
+  const textParallaxY = useTransform(scrollYProgress, [0, 1], [0, -18]);
+  const textExitOpacity = useTransform(scrollYProgress, [0, 0.72, 1], [1, 1, 0.48]);
+  const frameParallaxY = useTransform(scrollYProgress, [0, 1], [0, -44]);
+  const frameScrollScale = useTransform(scrollYProgress, [0, 1], [1, 0.965]);
+  const photoInnerScale = useTransform(scrollYProgress, [0, 1], [1, 1.07]);
+  const photoInnerY = useTransform(scrollYProgress, [0, 1], [0, 14]);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -91,10 +99,11 @@ export default function Hero3D() {
       className="relative max-w-6xl mx-auto px-4 sm:px-8 pt-4 sm:pt-14 pb-10 sm:pb-16"
     >
       {/* Diffused Studio Lighting Behind Split (radial gradient — zero blur pass) */}
-      <div
+      <motion.div
         aria-hidden="true"
         className="pointer-events-none absolute top-6 right-1/4 w-80 h-80 sm:w-[460px] sm:h-[460px] rounded-full -z-10"
         style={{
+          y: enableDesktopScroll ? glowParallaxY : 0,
           background:
             "radial-gradient(circle, rgba(246,229,182,0.28) 0%, rgba(212,40,90,0.1) 44%, transparent 72%)",
         }}
@@ -102,12 +111,20 @@ export default function Hero3D() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
         {/* Editorial Typography Column */}
-        <div className="order-1 lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left">
-          <div className="inline-flex items-center gap-2.5 text-[11px] font-sans uppercase tracking-[0.26em] text-mauve font-semibold mb-2 sm:mb-3">
+        <motion.div
+          style={enableDesktopScroll ? { y: textParallaxY, opacity: textExitOpacity } : undefined}
+          className="order-1 lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left"
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.52, ease: EASE_EDITORIAL }}
+            className="inline-flex items-center gap-2.5 text-[11px] font-sans uppercase tracking-[0.26em] text-mauve font-semibold mb-2 sm:mb-3"
+          >
             <span className="font-mono text-strawberry">00</span>
             <span className="w-6 h-[1px] bg-gold/60" aria-hidden="true" />
             <span>{activeDetails.formattedDate} • Edition {activeDetails.turningAge}</span>
-          </div>
+          </motion.div>
 
           <TextReveal
             text={COPY.hero.name}
@@ -118,12 +135,17 @@ export default function Hero3D() {
             className="font-serif text-5xl sm:text-7xl lg:text-[5.5rem] tracking-tight font-normal leading-[1.06] pb-1 text-balance"
           />
 
-          <div className="mt-2.5 sm:mt-3 inline-flex items-center gap-2 bg-paper/90 px-4 py-1.5 rounded-full border hairline-gold">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.08, ease: EASE_EDITORIAL }}
+            className="mt-2.5 sm:mt-3 inline-flex items-center gap-2 bg-paper/90 px-4 py-1.5 rounded-full border hairline-gold"
+          >
             <Sparkles className="w-3.5 h-3.5 text-gold" />
             <span className="font-sans font-semibold text-strawberry text-xs uppercase tracking-[0.16em]">
               Turning {activeDetails.turningAge}
             </span>
-          </div>
+          </motion.div>
 
           {/* Architectural Hairline Countdown Strip */}
           {mounted && countdown ? (
@@ -160,12 +182,22 @@ export default function Hero3D() {
           )}
 
           {/* Intimate Quote */}
-          <blockquote className="mt-4 sm:mt-5 text-ink/90 text-sm sm:text-lg max-w-lg font-sans leading-relaxed italic text-balance">
+          <motion.blockquote
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.12, ease: EASE_EDITORIAL }}
+            className="mt-4 sm:mt-5 text-ink/90 text-sm sm:text-lg max-w-lg font-sans leading-relaxed italic text-balance"
+          >
             &ldquo;{COPY.hero.quote}&rdquo;
-          </blockquote>
+          </motion.blockquote>
 
           {/* Primary Magnetic Cue to Begin */}
-          <div className="mt-4 sm:mt-6">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.18, ease: EASE_EDITORIAL }}
+            className="mt-4 sm:mt-6"
+          >
             <Magnetic strength={0.25} maxOffset={7}>
               <a
                 href="#cake"
@@ -179,12 +211,16 @@ export default function Hero3D() {
                 <ArrowDown className="w-3.5 h-3.5 text-strawberry" />
               </a>
             </Magnetic>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
         {/* Sculpted 3D Museum Portrait Plate Column */}
         <motion.div
-          style={{ perspective: 1100, y: frameParallaxY }}
+          style={
+            enableDesktopScroll
+              ? { perspective: 1100, y: frameParallaxY, scale: frameScrollScale }
+              : { perspective: 1100 }
+          }
           className="order-2 lg:col-span-6 w-full flex justify-center lg:justify-end"
         >
           <motion.div
@@ -235,14 +271,19 @@ export default function Hero3D() {
               className="relative aspect-[3/4] w-full rounded-[14px] overflow-hidden bg-mauve/10 shadow-inner"
               style={{ transform: "translateZ(20px)" }}
             >
-              <Image
-                src="/media/harleen-red-feather-dress.jpg"
-                alt="Harleen in red feather dress"
-                fill
-                priority
-                sizes="(max-width: 640px) 90vw, 400px"
-                className="object-cover group-hover:scale-[1.03] transition-transform duration-700"
-              />
+              <motion.div
+                className="relative w-full h-full"
+                style={enableDesktopScroll ? { scale: photoInnerScale, y: photoInnerY } : undefined}
+              >
+                <Image
+                  src="/media/harleen-red-feather-dress.jpg"
+                  alt="Harleen in red feather dress"
+                  fill
+                  priority
+                  sizes="(max-width: 640px) 90vw, 400px"
+                  className="object-cover group-hover:scale-[1.03] transition-transform duration-700"
+                />
+              </motion.div>
               <motion.div
                 className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                 style={{ background: glareBg }}
