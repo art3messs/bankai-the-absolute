@@ -477,15 +477,15 @@ async function auditViewport(browser, vp, failures) {
     }
 
     // ThemedGalleries filter pill & Lightbox framing + Arrow nav + Escape restore
-    const ethnicFilter = page.locator('#memories button:has-text("Sick in Ethnic")').first();
+    const ethnicFilter = page.locator('#memories .flex-wrap button:has-text("Sick in Ethnic")').first();
     await ethnicFilter.scrollIntoViewIfNeeded();
     await ethnicFilter.click();
     await page.waitForTimeout(180);
-    const filteredCount = await page.locator('#memories button[data-cursor="VIEW"]').count();
-    await page.locator('#memories button:has-text("All Moments")').click();
+    const filteredCount = await page.locator('#memories .grid button[data-cursor="VIEW"]').count();
+    await page.locator('#memories .flex-wrap button:has-text("All Moments")').click();
     await page.waitForTimeout(180);
-    if (filteredCount < 1) {
-      failures.push("[1280] ThemedGalleries Ethnic filter returned 0 items");
+    if (filteredCount !== 6) {
+      failures.push(`[1280] ThemedGalleries Ethnic filter expected 6 items, got ${filteredCount}`);
     }
 
     // Horizontal Memory Journey pinned desktop runway check + Lightbox open/Escape
