@@ -27,19 +27,6 @@
   font-family: var(--font-reenie-beanie), cursive;
 }
 
-/* Backward compatibility aliases */
-.font-forum {
-  font-family: var(--font-young-serif), Georgia, serif;
-}
-
-.font-signature {
-  font-family: var(--font-reenie-beanie), cursive;
-}
-
-.font-raleway {
-  font-family: var(--font-figtree), system-ui, sans-serif;
-}
-
 html {
   scroll-padding-top: 5.25rem;
 }
@@ -132,13 +119,11 @@ textarea:focus-visible,
 }
 
 /* Elevated Silk Vellum Card Surface */
-.paper-card,
-.girly-card,
-.editorial-card {
-  background: linear-gradient(155deg, rgba(255, 252, 253, 0.97) 0%, rgba(255, 245, 248, 0.94) 100%);
+.paper-card {
+  background: linear-gradient(155deg, rgba(255, 253, 254, 0.98) 0%, rgba(255, 246, 249, 0.94) 100%);
   color: #2B1524;
-  border-radius: 24px;
-  border: 1px solid rgba(200, 155, 60, 0.25);
+  border-radius: 22px;
+  border: 1px solid rgba(200, 155, 60, 0.3);
   box-shadow:
     0 20px 50px rgba(43, 21, 36, 0.08),
     0 2px 10px rgba(212, 40, 90, 0.05),
