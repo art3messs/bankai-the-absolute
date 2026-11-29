@@ -60,6 +60,8 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
   const analyserRef = useRef<AnalyserNode | null>(null);
   const micStreamRef = useRef<MediaStream | null>(null);
   const animationFrameRef = useRef<number | null>(null);
+  const isMountedRef = useRef(true);
+  const lastBreathLevelRef = useRef(0);
 
   const playWishChime = () => {
     try {
@@ -141,10 +143,19 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
           autoGainControl: false,
         },
       });
+      if (!isMountedRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       micStreamRef.current = stream;
 
       const audioCtx = new (window.AudioContext ||
         (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+      if (!isMountedRef.current) {
+        audioCtx.close().catch(() => {});
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       audioContextRef.current = audioCtx;
 
       const analyser = audioCtx.createAnalyser();
@@ -163,6 +174,7 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
       let sustainedPuffFrames = 0;
 
       const checkBlow = () => {
+        if (!isMountedRef.current) return;
         analyser.getByteFrequencyData(dataArray);
         let lowFreqSum = 0;
         const lowBinsCount = 5;
@@ -182,7 +194,11 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
         }
 
         const delta = Math.max(0, lowFreqAvg - baselineNoise);
-        setBreathLevel(Math.min(100, Math.round((delta / 40) * 100)));
+        const nextBreath = Math.min(100, Math.round((delta / 40) * 100));
+        if (Math.abs(nextBreath - lastBreathLevelRef.current) >= 3 || (nextBreath === 0 && lastBreathLevelRef.current !== 0)) {
+          lastBreathLevelRef.current = nextBreath;
+          setBreathLevel(nextBreath);
+        }
 
         if (lowFreqAvg > baselineNoise + 25) {
           sustainedPuffFrames++;
@@ -198,13 +214,17 @@ export default function BirthdayCakeCeremony({ recipientName }: BirthdayCakeCere
       };
       animationFrameRef.current = requestAnimationFrame(checkBlow);
     } catch {
-      setMicError("Microphone permission unavailable — tap the cake instead!");
-      setMicActive(false);
+      if (isMountedRef.current) {
+        setMicError("Microphone permission unavailable — tap the cake instead!");
+        setMicActive(false);
+      }
     }
   };
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       stopMic();
     };
   }, []);
