@@ -326,6 +326,29 @@ async function auditViewport(browser, vp, failures) {
       failures.push(`[${vp.width}] Mobile gallery wide card did not span cleanly`);
     }
 
+    await page.locator('#memories h3:has-text("A Journey Through Time")').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(220);
+    const mobileJourneyAudit = await page.evaluate(() => {
+      const journey = document.querySelector('[aria-label="Photographic memory journey"]');
+      const pinnedRunway = document.querySelector('[aria-label="Horizontal photographic memory journey"]');
+      const scroller = journey?.querySelector('.overflow-x-auto');
+      return {
+        hasMobileJourney: Boolean(journey),
+        noPinnedRunway: !pinnedRunway,
+        canScrollHorizontally: Boolean(scroller && scroller.scrollWidth > scroller.clientWidth),
+      };
+    });
+    if (
+      !mobileJourneyAudit.hasMobileJourney ||
+      !mobileJourneyAudit.noPinnedRunway ||
+      !mobileJourneyAudit.canScrollHorizontally
+    ) {
+      failures.push(`[${vp.width}] Mobile memory journey carousel audit failed: ${JSON.stringify(mobileJourneyAudit)}`);
+    }
+    if ([320, 360].includes(vp.width)) {
+      await maybeScreenshot(page, `07-memory-journey-${vp.width}px.png`);
+    }
+
     await page.locator('#memories h3:has-text("Sick in Ethnic")').scrollIntoViewIfNeeded();
     await page.evaluate(() => window.scrollBy(0, 420));
     await page.waitForTimeout(200);
@@ -463,6 +486,72 @@ async function auditViewport(browser, vp, failures) {
     await page.waitForTimeout(180);
     if (filteredCount < 1) {
       failures.push("[1280] ThemedGalleries Ethnic filter returned 0 items");
+    }
+
+    // Horizontal Memory Journey pinned desktop runway check + Lightbox open/Escape
+    const desktopJourneyAudit = await page.evaluate(() => {
+      const runway = document.querySelector('[aria-label="Horizontal photographic memory journey"]');
+      if (!runway) return null;
+      const topY = runway.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top: topY + 20, behavior: "instant" });
+      return { topY, height: runway.getBoundingClientRect().height };
+    });
+    await page.waitForTimeout(240);
+    const journeyStart = await page.evaluate(() => {
+      const runway = document.querySelector('[aria-label="Horizontal photographic memory journey"]');
+      const stickyEl = runway?.firstElementChild;
+      const track = stickyEl?.children[1]?.firstElementChild;
+      const m = track ? new DOMMatrixReadOnly(getComputedStyle(track).transform) : null;
+      return {
+        stickyTop: stickyEl ? Math.round(stickyEl.getBoundingClientRect().top) : null,
+        startX: m ? Math.round(m.m41) : 0,
+      };
+    });
+    await maybeScreenshot(page, "07-memory-journey-start-1280px.png");
+
+    await page.evaluate(() => {
+      const runway = document.querySelector('[aria-label="Horizontal photographic memory journey"]');
+      if (!runway) return;
+      const topY = runway.getBoundingClientRect().top + window.scrollY;
+      const travel = runway.getBoundingClientRect().height - window.innerHeight;
+      window.scrollTo({ top: topY + Math.round(travel * 0.6), behavior: "instant" });
+    });
+    await page.waitForTimeout(260);
+    const journeyMid = await page.evaluate(() => {
+      const runway = document.querySelector('[aria-label="Horizontal photographic memory journey"]');
+      const stickyEl = runway?.firstElementChild;
+      const track = stickyEl?.children[1]?.firstElementChild;
+      const m = track ? new DOMMatrixReadOnly(getComputedStyle(track).transform) : null;
+      return {
+        stickyTop: stickyEl ? Math.round(stickyEl.getBoundingClientRect().top) : null,
+        midX: m ? Math.round(m.m41) : 0,
+      };
+    });
+    await maybeScreenshot(page, "07-memory-journey-mid-1280px.png");
+
+    if (
+      !desktopJourneyAudit ||
+      journeyMid.midX >= journeyStart.startX - 150 ||
+      journeyMid.stickyTop === null ||
+      journeyMid.stickyTop < 60 ||
+      journeyMid.stickyTop > 96
+    ) {
+      failures.push(
+        `[1280] Desktop HorizontalMemoryJourney pin/translation failed (${JSON.stringify({
+          journeyStart,
+          journeyMid,
+        })})`
+      );
+    }
+
+    const journeyCard = page.locator('[aria-label="Horizontal photographic memory journey"] button[data-cursor="VIEW"]').nth(3);
+    await journeyCard.click();
+    await page.waitForTimeout(240);
+    const journeyOpenedLightbox = await page.locator('[role="dialog"][aria-modal="true"]').isVisible();
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(220);
+    if (!journeyOpenedLightbox) {
+      failures.push("[1280] HorizontalMemoryJourney frame did not open PhotoLightbox");
     }
 
     const portraitCard = page.locator('#memories button[data-cursor="VIEW"][data-cursor-aspect="portrait"]').first();
@@ -662,9 +751,12 @@ async function auditReducedMotion(browser, failures) {
     gateDismissed: !document.querySelector('[role="dialog"][aria-label="Welcome Gate for Harleen\'s Birthday"]'),
     customCursorActive: document.documentElement.classList.contains("custom-cursor-active"),
     overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    nonPinnedMemoryJourney:
+      !document.querySelector('[aria-label="Horizontal photographic memory journey"]') &&
+      Boolean(document.querySelector('[aria-label="Photographic memory journey"]')),
   }));
   await ctx.close();
-  if (!res.gateDismissed || res.customCursorActive || res.overflowX > 0) {
+  if (!res.gateDismissed || res.customCursorActive || res.overflowX > 0 || !res.nonPinnedMemoryJourney) {
     failures.push(`[reduced-motion] Check failed: ${JSON.stringify(res)}`);
   }
   return res;
