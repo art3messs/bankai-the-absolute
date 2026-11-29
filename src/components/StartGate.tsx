@@ -95,10 +95,20 @@ export default function StartGate({ onStart, isOpen, recipientName }: StartGateP
     zoomProgressRef.current = 1;
     zoomProgress.set(1);
 
+    const isReduced =
+      prefersReducedMotion ||
+      (typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+    if (isReduced) {
+      onStart();
+      return;
+    }
+
     setTimeout(() => {
       onStart();
     }, 420);
-  }, [onStart, zoomProgress]);
+  }, [onStart, prefersReducedMotion, zoomProgress]);
 
   useDialogAccessibility({
     isOpen,
